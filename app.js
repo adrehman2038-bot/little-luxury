@@ -52,15 +52,76 @@ if(fbOn){
 }
 
 /* ---------- Products ---------- */
+var storeProducts=null, shown=PRODUCTS;
 function renderProducts(){
+  if(fbOn && storeProducts===null){ $("products").innerHTML='<p class="muted" style="text-align:center">Loading...</p>'; return; }
+  shown=(storeProducts&&storeProducts.length)?storeProducts:PRODUCTS;
   var html="";
-  PRODUCTS.forEach(function(p,i){
-    html+='<div class="card"><img src="'+esc(p.img)+'" alt="'+esc(p.name)+'"><h3>'+esc(p.name)+'</h3><p>AED '+p.price+'</p><button class="btn" data-i="'+i+'">Order Now</button></div>';
+  shown.forEach(function(p,i){
+    html+='<div class="card"><img src="'+esc(p.img)+'" alt="'+esc(p.name)+'"><h3>'+esc(p.name)+'</h3><p>AED '+esc(p.price)+(p.oldPrice?'<span class="old">AED '+esc(p.oldPrice)+'</span>':'')+'</p>'+(p.desc?'<p class="desc">'+esc(p.desc)+'</p>':'')+'<button class="btn" data-i="'+i+'">Order Now</button></div>';
   });
   $("products").innerHTML=html;
   var b=$("products").querySelectorAll("button");
-  for(var k=0;k<b.length;k++) b[k].onclick=function(){ startOrder(PRODUCTS[+this.getAttribute("data-i")]); };
+  for(var k=0;k<b.length;k++) b[k].onclick=function(){ startOrder(shown[+this.getAttribute("data-i")]); };
 }
+if(fbOn){
+  db.collection("storeProducts").orderBy("createdAt","desc").onSnapshot(function(s){
+    storeProducts=[]; s.forEach(function(d){ var x=d.data(); x.id=d.id; storeProducts.push(x); });
+    renderProducts(); renderAdminProducts();
+  }, function(){ storeProducts=[]; renderProducts(); });
+}
+
+/* ---------- Admin: product manager ---------- */
+var editPid=null;
+function renderAdminProducts(){
+  var el=$("prList"); if(!el) return;
+  var l=storeProducts||[];
+  $("prCount").textContent=l.length?"("+l.length+")":"";
+  if(!l.length){ el.innerHTML='<p class="muted">No products added yet. The sample products are showing on the store.</p>'; return; }
+  el.innerHTML=l.map(function(p){ return '<div class="prow"><img src="'+esc(p.thumb||p.img)+'" alt=""><div style="flex:1"><b>'+esc(p.name)+'</b><br>AED '+esc(p.price)+'</div><button class="small ok" data-pe="'+p.id+'">Edit</button> <button class="small" data-pd="'+p.id+'">Delete</button></div>'; }).join("");
+}
+function resetPrForm(){
+  editPid=null; $("prFormT").textContent="Add product"; $("prCancel").style.display="none";
+  $("prName").value=""; $("prPrice").value=""; $("prOld").value=""; $("prDesc").value=""; $("prFile").value="";
+  $("prErr").style.color="#16a34a"; $("prErr").textContent="Saved.";
+  setTimeout(function(){ $("prErr").textContent=""; $("prErr").style.color=""; },2000);
+}
+$("prList").onclick=function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  var id=b.getAttribute("data-pe")||b.getAttribute("data-pd");
+  if(b.getAttribute("data-pd")){ if(confirm("Delete this product?")) db.collection("storeProducts").doc(id).delete(); return; }
+  (storeProducts||[]).forEach(function(p){ if(p.id===id){
+    editPid=id; $("prFormT").textContent="Edit product (choose a new image only if you want to change it)";
+    $("prName").value=p.name||""; $("prPrice").value=p.price; $("prOld").value=p.oldPrice||""; $("prDesc").value=p.desc||"";
+    $("prCancel").style.display="block"; $("prName").focus();
+  }});
+};
+$("prCancel").onclick=function(){ resetPrForm(); $("prErr").textContent=""; };
+$("prSave").onclick=function(){
+  var err=$("prErr"); err.style.color=""; err.textContent="";
+  var name=$("prName").value.trim(), price=parseFloat($("prPrice").value), old=$("prOld").value?parseFloat($("prOld").value):0, desc=$("prDesc").value.trim(), f=$("prFile").files[0];
+  if(!fbOn){ err.textContent="Firebase is not set up."; return; }
+  if(!name){ err.textContent="Please enter the product name."; return; }
+  if(isNaN(price)||price<0){ err.textContent="Please enter a valid price."; return; }
+  var cur=null; (storeProducts||[]).forEach(function(p){ if(p.id===editPid) cur=p; });
+  if(!f && !cur){ err.textContent="Please choose a product image."; return; }
+  function save(img,thumb){
+    var data={name:name,price:price,oldPrice:old,desc:desc}, op;
+    if(img){ data.img=img; data.thumb=thumb; }
+    if(editPid){ op=db.collection("storeProducts").doc(editPid).set(data,{merge:true}); }
+    else { data.createdAt=firebase.firestore.FieldValue.serverTimestamp(); op=db.collection("storeProducts").add(data); }
+    op.then(resetPrForm).catch(function(){ err.textContent="Save failed. Check Firestore rules."; });
+  }
+  if(f){
+    err.textContent="Saving...";
+    compress(f,function(img){
+      compress(f,function(th){
+        if(!img||img.length>700000){ err.textContent="Image could not be used. Try a smaller image."; return; }
+        save(img,th);
+      },140,0.7);
+    },700,0.72);
+  } else save(null,null);
+};
 
 /* ---------- Customer registration ---------- */
 function getUser(){ try{ return JSON.parse(localStorage.getItem("mstrader_user")); }catch(e){ return null; } }
@@ -150,7 +211,7 @@ function sendOrder(method){
   saveUser(u); renderUser();
   if(fbOn){
     db.collection("siteOrders").add({
-      product:current.name, price:current.price, img:current.img||"", payment:method,
+      product:current.name, price:current.price, img:current.thumb||current.img||"", payment:method,
       name:c.name, phone:c.phone, email:u.email||"", city:c.city, country:c.country, address:c.address,
       status:"new", createdAt:firebase.firestore.FieldValue.serverTimestamp()
     }).catch(function(){});
@@ -201,15 +262,16 @@ function renderBannerList(){
   for(var k=0;k<bs.length;k++) bs[k].onclick=function(){ if(confirm("Delete this banner?")) db.collection("banners").doc(this.getAttribute("data-del")).delete(); };
 }
 
-function compress(file,cb){
+function compress(file,cb,maxW,q){
+  maxW=maxW||1200; q=q||0.7;
   var r=new FileReader();
   r.onload=function(){
     var im=new Image();
     im.onload=function(){
-      var w=Math.min(1200,im.width), h=Math.round(im.height*w/im.width);
+      var w=Math.min(maxW,im.width), h=Math.round(im.height*w/im.width);
       var c=document.createElement("canvas"); c.width=w; c.height=h;
       c.getContext("2d").drawImage(im,0,0,w,h);
-      cb(c.toDataURL("image/jpeg",0.7));
+      cb(c.toDataURL("image/jpeg",q));
     };
     im.onerror=function(){ cb(null); };
     im.src=r.result;
@@ -248,4 +310,4 @@ function renderOrders(snap){
 
 renderUser();
 renderProducts();
-    
+      
