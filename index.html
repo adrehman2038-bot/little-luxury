@@ -32,7 +32,7 @@ button{font:inherit;cursor:pointer}
 .user button{background:none;border:0;color:#e11d48;text-decoration:underline;font-size:11px}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .overlay.show{display:flex}
-.modal{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:380px}
+.modal{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
 .modal h2{margin:0 0 4px;font-size:17px}
 .modal .sub{margin:0 0 12px;font-size:12px;color:#555}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
@@ -132,6 +132,12 @@ input{width:100%;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-ra
   <div class="modal">
     <h2>Confirm Your Order</h2>
     <div class="sum" id="ordSum"></div>
+    <input id="cName" placeholder="Full name">
+    <input id="cPhone" type="tel" placeholder="Phone / WhatsApp number">
+    <input id="cCity" placeholder="City (e.g. Dubai)">
+    <input id="cCountry" placeholder="Country" value="UAE">
+    <input id="cAddr" placeholder="Full address (area, street, building, flat)">
+    <p class="err" id="cErr"></p>
     <div id="ordOpts">
       <button class="opt" id="oCod" type="button">💵 COD - Cash on Delivery</button>
       <button class="opt" id="oPay" type="button">💳 Payoneer / Card</button>
@@ -249,8 +255,10 @@ $("rGo").onclick=function(){
 
 /* ---------- Order ---------- */
 function openOrder(){
-  var u=window._user, c=u.phone?"Phone: "+u.phone:"Email: "+u.email;
-  $("ordSum").innerHTML="<b>"+esc(current.name)+"</b> - AED "+current.price+"<br>"+esc(u.name)+" · "+esc(c);
+  var u=window._user;
+  $("ordSum").innerHTML="<b>"+esc(current.name)+"</b> - AED "+current.price;
+  $("cName").value=u.name||""; $("cPhone").value=u.phone||""; $("cCity").value=u.city||""; $("cCountry").value=u.country||"UAE"; $("cAddr").value=u.address||"";
+  $("cErr").textContent="";
   $("ordBox").className="overlay show";
 }
 
@@ -277,21 +285,35 @@ $("pSave").onclick=function(){
     .catch(function(){ err.textContent="Save failed. Check Firestore rules."; });
 };
 
+function cust(){
+  var c={name:$("cName").value.trim(),phone:$("cPhone").value.trim(),city:$("cCity").value.trim(),country:$("cCountry").value.trim(),address:$("cAddr").value.trim()};
+  var err=$("cErr");
+  if(c.name.length<2){ err.textContent="Please enter your name."; return null; }
+  if(!/^\d{9,15}$/.test(c.phone.replace(/[\s\-\+\(\)]/g,""))){ err.textContent="Please enter a valid phone number."; return null; }
+  if(!c.city){ err.textContent="Please enter your city."; return null; }
+  if(!c.country){ err.textContent="Please enter your country."; return null; }
+  if(c.address.length<6){ err.textContent="Please enter your full address."; return null; }
+  err.textContent="";
+  return c;
+}
 function sendOrder(method){
-  var u=window._user;
+  var c=cust(); if(!c) return;
+  var u=window._user||{};
+  u.name=c.name; u.phone=c.phone; u.city=c.city; u.country=c.country; u.address=c.address;
+  saveUser(u); renderUser();
   if(fbOn){
     db.collection("siteOrders").add({
       product:current.name, price:current.price, img:current.img||"", payment:method,
-      name:u.name, phone:u.phone||"", email:u.email||"",
+      name:c.name, phone:c.phone, email:u.email||"", city:c.city, country:c.country, address:c.address,
       status:"new", createdAt:firebase.firestore.FieldValue.serverTimestamp()
     }).catch(function(){});
   }
-  var msg="Hello, I want to place an order:\nProduct: "+current.name+"\nPrice: AED "+current.price+"\nPayment: "+method+"\nName: "+u.name+"\n"+(u.phone?"Phone: "+u.phone:"Email: "+u.email);
+  var msg="Hello, I want to place an order:\nProduct: "+current.name+"\nPrice: AED "+current.price+"\nPayment: "+method+"\nName: "+c.name+"\nPhone: "+c.phone+"\nCity: "+c.city+"\nCountry: "+c.country+"\nAddress: "+c.address;
   closeAll();
   window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
 }
 $("oCod").onclick=function(){ sendOrder("COD - Cash on Delivery"); };
-$("oPay").onclick=function(){ alert("Please send your payment to:\n"+payoneerEmail()+"\n\nThen send the payment screenshot on WhatsApp."); sendOrder("Payoneer / Card"); };
+$("oPay").onclick=function(){ if(!cust()) return; alert("Please send your payment to:\n"+payoneerEmail()+"\n\nThen send the payment screenshot on WhatsApp."); sendOrder("Payoneer / Card"); };
 $("oBank").onclick=function(){ sendOrder("HBL Bank Transfer (please send me the account details)"); };
 $("oCancel").onclick=closeAll;
 
@@ -365,20 +387,6 @@ function renderOrders(snap){
     var t=o.createdAt&&o.createdAt.toDate?o.createdAt.toDate().toLocaleString():"just now";
     var done=o.status==="done";
     out.push('<div class="order">'+(o.img?'<img src="'+esc(o.img)+'" alt="" style="float:right;width:64px;height:64px;object-fit:cover;border-radius:6px;margin-left:8px">':'')+'<b>'+esc(o.product)+'</b> - AED '+esc(o.price)+' <span class="tag'+(done?' done':'')+'">'+(done?'Done':'New')+'</span><br>'+
-      esc(o.name)+' · '+esc(o.phone||o.email)+'<br>'+esc(o.payment)+' · '+esc(t)+'<br>'+
+      esc(o.name)+' · '+esc(o.phone||o.email)+'<br>'+(o.address?esc(o.address)+', '+esc(o.city)+', '+esc(o.country)+'<br>':'')+esc(o.payment)+' · '+esc(t)+'<br>'+
       '<button class="small ok" data-st="'+d.id+'" data-v="'+(done?'new':'done')+'">'+(done?'Mark as new':'Mark as done')+'</button> '+
-      '<button class="small" data-od="'+d.id+'">Delete</button></div>');
-  });
-  $("ordCount").textContent=n?"("+n+")":"";
-  $("orderList").innerHTML=out.length?out.join(""):'<p class="muted">No orders yet.</p>';
-  var s=$("orderList").querySelectorAll("[data-st]");
-  for(var k=0;k<s.length;k++) s[k].onclick=function(){ db.collection("siteOrders").doc(this.getAttribute("data-st")).update({status:this.getAttribute("data-v")}); };
-  var x=$("orderList").querySelectorAll("[data-od]");
-  for(var j=0;j<x.length;j++) x[j].onclick=function(){ if(confirm("Delete this order?")) db.collection("siteOrders").doc(this.getAttribute("data-od")).delete(); };
-}
-
-renderUser();
-renderProducts();
-</script>
-</body>
-</html>
+      '<but
