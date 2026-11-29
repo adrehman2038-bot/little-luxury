@@ -5,7 +5,7 @@ var PRODUCTS = [
 ];
 var WHATSAPP = "923463604853";
 var PAYONEER = "abrehman16241@gmail.com";
-var ADMIN_EMAIL = "abrehman16241@gmail.com";
+var ADMIN_EMAIL = "adrehman2038@gmail.com";
 var DEFAULT_BANNER = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800";
 
 var FIREBASE_CONFIG = {
@@ -248,3 +248,4 @@ function renderOrders(snap){
 
 renderUser();
 renderProducts();
+    
