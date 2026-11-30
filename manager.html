@@ -1,1 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ms Trader Manager</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f4f4;color:#111}
+  header{background:#000;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+  main{max-width:900px;margin:auto;padding:16px}
+  .box{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px}
+  input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+  .btn{background:#000;color:#fff;border:none;border-radius:8px;padding:11px 20px;font-size:15px;cursor:pointer;margin-top:6px}
+  .red{background:#c0153f}.grey{background:#666}
+  .order{border:1px solid #e3e3e3;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5}
+  .order.fresh{border-color:#25d366;background:#f0fff5}
+  .tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee}
+  .new{background:#ffe3a3}.done{background:#bdf0c8}.cancelled{background:#f5b9b9}
+  .err{color:#c00;font-size:13px;min-height:16px;word-break:break-word}
+  #alertBar{display:none;background:#25d366;color:#000;font-weight:700;padding:12px;text-align:center}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div id="alertBar">New order aaya!</div>
+<header><b>Ms Trader Manager</b><button class="btn red hide" id="logout">Logout</button></header>
+<main>
 
+  <div class="box" id="loginBox">
+    <h3>Admin login</h3>
+    <input id="email" type="email" placeholder="Admin email" value="adrehman2038@gmail.com">
+    <input id="pass" type="password" placeholder="Password">
+    <div class="err" id="loginErr"></div>
+    <button class="btn" id="loginBtn">Login</button>
+    <button class="btn grey" id="forgotBtn">Forgot password</button>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="box">
+      <h3>Orders <span id="count"></span></h3>
+      <div id="orders">Loading...</div>
+    </div>
+    <div class="box">
+      <h3>Add product</h3>
+      <input id="pName" placeholder="Product name">
+      <input id="pPrice" type="number" placeholder="Price (AED)">
+      <input id="pImage" placeholder="Image link (https://...)">
+      <button class="btn" id="addProduct">Add product</button>
+      <div id="pMsg"></div>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAc6PuYy9CD5LcDAuM_Exl_WDFS4c_LEDA",
+  authDomain: "ms-trader-6d3ed.firebaseapp.com",
+  projectId: "ms-trader-6d3ed",
+  storageBucket: "ms-trader-6d3ed.firebasestorage.app",
+  messagingSenderId: "160511447025",
+  appId: "1:160511447025:web:d80fcfbfcfe4c8758bfe50"
+};
+const ADMIN_EMAIL = "adrehman2038@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const fresh = new Set();
+
+function beep() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1100, 880].forEach((f, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(c.destination);
+      g.gain.value = 0.2; o.start(c.currentTime + i * 0.25); o.stop(c.currentTime + i * 0.25 + 0.2);
+    });
+  } catch (e) {}
+}
+
+$("loginBtn").onclick = async () => {
+  $("loginErr").style.color = "#c00";
+  $("loginErr").textContent = "Please wait...";
+  beep();
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
+    $("loginErr").textContent = "";
+  } catch (e) { $("loginErr").textContent = "Error: " + e.code; }
+};
+
+$("forgotBtn").onclick = async () => {
+  try {
+    await sendPasswordResetEmail(auth, $("email").value.trim());
+    $("loginErr").style.color = "green";
+    $("loginErr").textContent = "Reset link sent. Check Gmail (and Spam).";
+  } catch (e) { $("loginErr").style.color = "#c00"; $("loginErr").textContent = "Error: " + e.code; }
+};
+
+$("logout").onclick = () => signOut(auth);
+
+let unsub = null, first = true;
+onAuthStateChanged(auth, user => {
+  const ok = user && user.email === ADMIN_EMAIL;
+  $("loginBox").classList.toggle("hide", !!ok);
+  $("panel").classList.toggle("hide", !ok);
+  $("logout").classList.toggle("hide", !user);
+  if (user && !ok) { $("loginErr").textContent = "This account is not admin"; signOut(auth); return; }
+  if (unsub) { unsub(); unsub = null; }
+  if (ok) {
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    first = true;
+    unsub = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
+      if (!first) {
+        snap.docChanges().forEach(ch => {
+          if (ch.type === "added") {
+            fresh.add(ch.doc.id);
+            beep();
+            $("alertBar").style.display = "block";
+            $("alertBar").textContent = "New order: " + ch.doc.data().product + " - " + ch.doc.data().customerName;
+            setTimeout(() => $("alertBar").style.display = "none", 8000);
+            if ("Notification" in window && Notification.permission === "granted")
+              new Notification("New order", { body: ch.doc.data().product + " - AED " + ch.doc.data().price });
+          }
+        });
+      }
+      first = false;
+      render(snap);
+    }, e => { $("orders").textContent = "Could not load orders: " + e.code; });
+  }
+});
+
+function render(snap) {
+  const box = $("orders");
+  const newCount = snap.docs.filter(d => d.data().status === "new").length;
+  $("count").textContent = "(" + snap.size + " total, " + newCount + " new)";
+  document.title = (newCount ? "(" + newCount + ") " : "") + "Ms Trader Manager";
+  box.innerHTML = snap.empty ? "No orders yet." : "";
+  snap.forEach(d => {
+    const o = d.data();
+    const when = o.createdAt ? o.createdAt.toDate().toLocaleString() : "";
+    const div = document.createElement("div");
+    div.className = "order" + (fresh.has(d.id) ? " fresh" : "");
+    const t = document.createElement("b"); t.textContent = o.product + " - AED " + o.price + " ";
+    const tag = document.createElement("span"); tag.className = "tag " + o.status; tag.textContent = o.status;
+    const info = document.createElement("div");
+    info.innerText = "Name: " + o.customerName + "\nPhone: " + o.phone + "\nAddress: " + o.address + "\nEmail: " + o.email + "\n" + when;
+    const sel = document.createElement("select");
+    ["new", "done", "cancelled"].forEach(s => {
+      const op = document.createElement("option"); op.value = s; op.textContent = s;
+      if (s === o.status) op.selected = true; sel.append(op);
+    });
+    sel.onchange = () => updateDoc(doc(db, "orders", d.id), { status: sel.value });
+    const del = document.createElement("button"); del.className = "btn red"; del.textContent = "Delete";
+    del.onclick = () => { if (confirm("Delete this order?")) deleteDoc(doc(db, "orders", d.id)); };
+    div.append(t, tag, info, sel, del);
+    box.append(div);
+  });
+}
+
+$("addProduct").onclick = async () => {
+  const name = $("pName").value.trim(), price = Number($("pPrice").value), image = $("pImage").value.trim();
+  if (!name || !price) return $("pMsg").textContent = "Enter name and price";
+  try {
+    await addDoc(collection(db, "products"), { name, price, image, createdAt: serverTimestamp() });
+    $("pMsg").textContent = "Product added";
+    $("pName").value = $("pPrice").value = $("pImage").value = "";
+  } catch (e) { $("pMsg").textContent = "Failed: " + e.code; }
+};
+</script>
+</body>
+</html>
