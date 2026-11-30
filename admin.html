@@ -3,131 +3,237 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Ms Trader Admin</title>
+<title>Ms Trader - Little Luxury UAE</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f4f4;color:#111}
-  header{background:#000;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-  main{max-width:900px;margin:auto;padding:16px}
-  .box{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px}
-  input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
-  .btn{background:#000;color:#fff;border:none;border-radius:8px;padding:11px 20px;font-size:15px;cursor:pointer}
-  .btn.red{background:#c0153f}
-  .order{border:1px solid #e3e3e3;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5}
-  .order b{font-size:15px}
-  .tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee}
-  .new{background:#ffe3a3}.done{background:#bdf0c8}.cancelled{background:#f5b9b9}
-  .err{color:#c00;font-size:13px}
-  .hide{display:none}
+  header{background:#000;color:#fff;text-align:center;padding:18px 12px}
+  header h1{margin:0;font-size:28px}
+  header p{margin:6px 0 0;color:#e0245e;font-size:14px}
+  .banner{position:relative;height:280px;background:#0d1f17;overflow:hidden}
+  .slide{position:absolute;inset:0;padding:40px 30px;opacity:0;transition:opacity .8s}
+  .slide.on{opacity:1}
+  .slide h2{font-family:Georgia,serif;font-size:34px;margin:0 0 10px;color:#fff}
+  .slide p{color:#cfd8d3;margin:0 0 18px}
+  .slide a{display:inline-block;background:#25d366;color:#000;font-weight:700;padding:12px 20px;border-radius:24px;text-decoration:none}
+  .social{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px}
+  .social a{color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:24px}
+  .fb{background:#1877f2}.tt{background:#000}.ig{background:#e1306c}.wa{background:#25d366}
+  .user{text-align:right;padding:0 20px 8px;font-size:14px;color:#444}
+  .user a{color:#e0245e;cursor:pointer;text-decoration:underline;margin-left:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:16px;max-width:1000px;margin:auto}
+  .card{background:#fff;border-radius:16px;padding:16px;text-align:center}
+  .img{height:220px;border-radius:10px;background:#cfe3f4 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:60px}
+  .card h3{margin:14px 0 4px}
+  .price{margin-bottom:12px}
+  .btn{background:#000;color:#fff;border:none;border-radius:24px;padding:12px 28px;font-size:16px;cursor:pointer}
+  dialog{border:none;border-radius:14px;padding:20px;width:90%;max-width:360px}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog input,dialog textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+  dialog .btn{width:100%;margin-top:8px;border-radius:8px}
+  .link{background:none;border:none;color:#555;width:100%;padding:10px;cursor:pointer;text-decoration:underline}
+  .err{color:#c00;font-size:13px;min-height:16px}
+  footer{text-align:center;padding:24px;color:#777;font-size:13px}
 </style>
 </head>
 <body>
-<header><b>Ms Trader Admin</b><button class="btn red hide" id="logout">Logout</button></header>
-<main>
 
-  <div class="box" id="loginBox">
-    <h3>Admin login</h3>
-    <input id="email" type="email" placeholder="Admin email">
-    <input id="pass" type="password" placeholder="Password">
-    <div class="err" id="loginErr"></div>
-    <button class="btn" id="loginBtn">Login</button>
-  </div>
+<header>
+  <h1>Ms Trader</h1>
+  <p>LITTLE LUXURY UAE - FREE DELIVERY</p>
+</header>
 
-  <div id="panel" class="hide">
+<div class="banner">
+  <div class="slide on"><h2>Little Luxury</h2><p>Premium perfumes and gifts</p><a href="#products">Shop Now</a></div>
+  <div class="slide"><h2>Free Delivery</h2><p>Anywhere in the UAE</p><a href="#products">Shop Now</a></div>
+  <div class="slide"><h2>Order in 1 Minute</h2><p>Quick checkout, easy ordering</p><a href="#products">Order Now</a></div>
+</div>
 
-    <div class="box">
-      <h3>Add product</h3>
-      <input id="pName" placeholder="Product name">
-      <input id="pPrice" type="number" placeholder="Price (AED)">
-      <input id="pImage" placeholder="Image link (https://...)">
-      <button class="btn" id="addProduct">Add product</button>
-      <div id="pMsg"></div>
-    </div>
+<div class="social">
+  <a class="fb" href="https://facebook.com/YOUR_PAGE" target="_blank">Facebook</a>
+  <a class="tt" href="https://tiktok.com/@YOUR_ACCOUNT" target="_blank">TikTok</a>
+  <a class="ig" href="https://instagram.com/YOUR_ACCOUNT" target="_blank">Instagram</a>
+  <a class="wa" id="waGroup" href="#" target="_blank">Join WhatsApp Group</a>
+</div>
 
-    <div class="box">
-      <h3>Orders <span id="count"></span></h3>
-      <div id="orders">Loading...</div>
-    </div>
-  </div>
-</main>
+<div class="user" id="userBar"></div>
+<div class="grid" id="products"></div>
+<footer>Ms Trader UAE</footer>
+
+<dialog id="authDialog">
+  <h3 id="authTitle">Login</h3>
+  <input id="aName" placeholder="Your name" style="display:none">
+  <input id="aEmail" type="email" placeholder="Email">
+  <input id="aPass" type="password" placeholder="Password (min 6 characters)">
+  <div class="err" id="authErr"></div>
+  <button class="btn" id="authBtn">Login</button>
+  <button class="link" id="authSwitch">New here? Create account</button>
+  <button class="link" id="forgot">Forgot password?</button>
+  <button class="link" id="authCancel">Cancel</button>
+</dialog>
+
+<dialog id="orderDialog">
+  <h3 id="orderTitle">Order</h3>
+  <input id="oName" placeholder="Your name">
+  <input id="oPhone" type="tel" placeholder="Phone number">
+  <textarea id="oAddress" rows="3" placeholder="Full address (UAE)"></textarea>
+  <div class="err" id="orderErr"></div>
+  <button class="btn" id="oSubmit">Place Order</button>
+  <button class="link" id="orderCancel">Cancel</button>
+</dialog>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         updateProfile, signOut, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp }
+import { getFirestore, collection, addDoc, getDocs, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* APNI FIREBASE CONFIG (index.html wali hi) */
-const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE"
-};
-/* APNI ADMIN EMAIL (Firestore rules wali hi) */
-const ADMIN_EMAIL = "ADMIN_EMAIL";
+import { firebaseConfig, ADMIN_EMAIL, WHATSAPP_GROUP } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
+$("waGroup").href = WHATSAPP_GROUP;
 
-$("loginBtn").onclick = async () => {
-  try {
-    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
-  } catch (e) { $("loginErr").textContent = "Wrong email or password"; }
+const errText = e => {
+  const m = {
+    "auth/invalid-credential": "Wrong email or password",
+    "auth/user-not-found": "No account with this email",
+    "auth/wrong-password": "Wrong password",
+    "auth/invalid-email": "Email is not valid",
+    "auth/email-already-in-use": "This email is already registered. Use Login.",
+    "auth/weak-password": "Password must be at least 6 characters",
+    "auth/operation-not-allowed": "Email/Password is not enabled in Firebase",
+    "auth/unauthorized-domain": "Domain not added in Firebase Authorized domains",
+    "auth/network-request-failed": "No internet connection"
+  };
+  return (m[e.code] || "Error") + " (" + e.code + ")";
 };
-$("logout").onclick = () => signOut(auth);
 
-onAuthStateChanged(auth, user => {
-  const ok = user && user.email === ADMIN_EMAIL;
-  $("loginBox").classList.toggle("hide", !!ok);
-  $("panel").classList.toggle("hide", !ok);
-  $("logout").classList.toggle("hide", !user);
-  if (user && !ok) { $("loginErr").textContent = "This account is not admin"; signOut(auth); }
-  if (ok) loadOrders();
-});
+/* Banner */
+const slides = document.querySelectorAll(".slide");
+let si = 0;
+setInterval(() => {
+  slides[si].classList.remove("on");
+  si = (si + 1) % slides.length;
+  slides[si].classList.add("on");
+}, 3500);
 
-async function loadOrders() {
-  const snap = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc")));
-  $("count").textContent = "(" + snap.size + ")";
-  const box = $("orders");
-  box.innerHTML = snap.empty ? "No orders yet." : "";
-  snap.forEach(d => {
-    const o = d.data();
-    const when = o.createdAt ? o.createdAt.toDate().toLocaleString() : "";
-    const div = document.createElement("div");
-    div.className = "order";
-    div.innerHTML = `
-      <b></b> <span class="tag ${o.status}">${o.status}</span><br>
-      <span class="line"></span>`;
-    div.querySelector("b").textContent = o.product + " - AED " + o.price;
-    div.querySelector(".line").innerText =
-      "Name: " + o.customerName + "\nPhone: " + o.phone + "\nAddress: " + o.address + "\nEmail: " + o.email + "\n" + when;
-    const sel = document.createElement("select");
-    ["new", "done", "cancelled"].forEach(s => {
-      const op = document.createElement("option"); op.value = s; op.textContent = s;
-      if (s === o.status) op.selected = true; sel.append(op);
-    });
-    sel.onchange = async () => { await updateDoc(doc(db, "orders", d.id), { status: sel.value }); loadOrders(); };
-    const del = document.createElement("button");
-    del.className = "btn red"; del.textContent = "Delete"; del.style.marginTop = "6px";
-    del.onclick = async () => { if (confirm("Delete this order?")) { await deleteDoc(doc(db, "orders", d.id)); loadOrders(); } };
-    div.append(sel, del);
-    box.append(div);
+/* Products */
+const defaultProducts = [{ name: "Luxury Perfume", price: 99, image: "" }];
+async function loadProducts() {
+  let list = [];
+  try {
+    const snap = await getDocs(collection(db, "products"));
+    snap.forEach(d => list.push(d.data()));
+  } catch (e) { console.error(e); }
+  if (!list.length) list = defaultProducts;
+  $("products").innerHTML = "";
+  list.forEach(p => {
+    const card = document.createElement("div"); card.className = "card";
+    const img = document.createElement("div"); img.className = "img";
+    if (p.image) img.style.backgroundImage = `url("${p.image}")`; else img.textContent = "🧴";
+    const h = document.createElement("h3"); h.textContent = p.name;
+    const pr = document.createElement("div"); pr.className = "price"; pr.textContent = "AED " + p.price;
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Order Now";
+    b.onclick = () => openOrder(p);
+    card.append(img, h, pr, b);
+    $("products").append(card);
   });
 }
+loadProducts();
 
-$("addProduct").onclick = async () => {
-  const name = $("pName").value.trim(), price = Number($("pPrice").value), image = $("pImage").value.trim();
-  if (!name || !price) return $("pMsg").textContent = "Enter name and price";
-  await addDoc(collection(db, "products"), { name, price, image, createdAt: serverTimestamp() });
-  $("pMsg").textContent = "Product added";
-  $("pName").value = $("pPrice").value = $("pImage").value = "";
+/* Auth */
+let signupMode = false, currentProduct = null, pendingProduct = null;
+function setMode(s) {
+  signupMode = s;
+  $("authTitle").textContent = s ? "Create account" : "Login";
+  $("authBtn").textContent = s ? "Create account" : "Login";
+  $("aName").style.display = s ? "block" : "none";
+  $("authSwitch").textContent = s ? "Already have an account? Login" : "New here? Create account";
+  $("authErr").textContent = "";
+}
+$("authSwitch").onclick = () => setMode(!signupMode);
+$("authCancel").onclick = () => $("authDialog").close();
+$("orderCancel").onclick = () => $("orderDialog").close();
+
+$("authBtn").onclick = async () => {
+  const email = $("aEmail").value.trim(), pass = $("aPass").value, name = $("aName").value.trim();
+  $("authErr").textContent = "";
+  try {
+    if (signupMode) {
+      if (!name) return $("authErr").textContent = "Please enter your name";
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+    $("authDialog").close();
+    if (pendingProduct) { const p = pendingProduct; pendingProduct = null; openOrder(p); }
+  } catch (e) { $("authErr").textContent = errText(e); }
+};
+
+$("forgot").onclick = async () => {
+  const email = $("aEmail").value.trim();
+  if (!email) return $("authErr").textContent = "Type your email first";
+  try {
+    await sendPasswordResetEmail(auth, email);
+    $("authErr").style.color = "green";
+    $("authErr").textContent = "Reset link sent to your email";
+  } catch (e) { $("authErr").style.color = "#c00"; $("authErr").textContent = errText(e); }
+};
+
+onAuthStateChanged(auth, user => {
+  const bar = $("userBar");
+  bar.innerHTML = "";
+  if (user) {
+    bar.append("Hi, " + (user.displayName || user.email));
+    if (user.email === ADMIN_EMAIL) {
+      const ad = document.createElement("a"); ad.textContent = "Admin"; ad.href = "admin.html"; bar.append(ad);
+    }
+    const a = document.createElement("a"); a.textContent = "Logout"; a.onclick = () => signOut(auth);
+    bar.append(a);
+  } else {
+    const a = document.createElement("a"); a.textContent = "Login / Sign up";
+    a.onclick = () => { setMode(false); $("authDialog").showModal(); };
+    bar.append(a);
+  }
+});
+
+/* Order -> Firebase (WhatsApp pe nahi jata) */
+function openOrder(p) {
+  if (!auth.currentUser) { pendingProduct = p; setMode(false); $("authDialog").showModal(); return; }
+  currentProduct = p;
+  $("orderTitle").textContent = p.name + " - AED " + p.price;
+  $("oName").value = auth.currentUser.displayName || "";
+  $("orderErr").textContent = "";
+  $("orderDialog").showModal();
+}
+
+$("oSubmit").onclick = async () => {
+  const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), address = $("oAddress").value.trim();
+  if (!name || !phone || !address) return $("orderErr").textContent = "Please fill all fields";
+  $("oSubmit").disabled = true;
+  try {
+    await addDoc(collection(db, "orders"), {
+      userId: auth.currentUser.uid,
+      email: auth.currentUser.email || "",
+      customerName: name, phone, address,
+      product: currentProduct.name,
+      price: currentProduct.price,
+      status: "new",
+      createdAt: serverTimestamp()
+    });
+    $("orderDialog").close();
+    $("oPhone").value = ""; $("oAddress").value = "";
+    alert("Order placed! We will contact you soon.");
+  } catch (e) {
+    console.error(e);
+    $("orderErr").textContent = "Order failed (" + (e.code || "error") + ")";
+  }
+  $("oSubmit").disabled = false;
 };
 </script>
 </body>
