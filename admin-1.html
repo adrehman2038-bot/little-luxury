@@ -1,1 +1,240 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin - Ms Trader</title><style>body{font-family:Arial;background:#f5f5f5;margin:0;padding:10px}h2{text-align:center}.box{background:#fff;padding:15px;border-radius:12px;margin:10px 0}input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{width:100%;background:#000;color:#fff;border:0;padding:11px;border-radius:20px;margin:5px 0}.card{background:#fff;padding:10px;border-radius:10px;margin:5px 0;text-align:center}.card img{width:100%;height:120px;object-fit:cover}</style></head><body><h2>Ms Trader - ADMIN</h2><div class="box" id="loginBox"><h3>Admin Login</h3><input id="u" placeholder="Username - Arehman"><input id="p" type="password" placeholder="Password"><button style="background:#ff1744" onclick="if(document.getElementById('u').value=='Arehman'&&document.getElementById('p').value=='arehman16241'){document.getElementById('loginBox').style.display='none';document.getElementById('panel').style.display='block';showP()}else{alert('Galat Password')}">Login</button></div><div id="panel" style="display:none"><div class="box"><b>➕ Product Add:</b><input type="file" accept="image/*,video/*" id="f"><input id="n" placeholder="Product Naam"><input id="pr" placeholder="Price - 99"><textarea id="d" placeholder="Description likho..." rows="3"></textarea><button style="background:green" onclick="addP()">+ Add Product</button><div id="msg"></div></div><div class="box"><b>🗑️ Products:</b><div id="plist"></div></div></div><script>let P=JSON.parse(localStorage.getItem('P3')||'[]');let fd='';document.getElementById('f').addEventListener('change',e=>{let r=new FileReader();r.onload=()=>{fd=r.result};r.readAsDataURL(e.target.files[0])});function showP(){document.getElementById('plist').innerHTML=P.map((x,i)=>'<div class="card"><img src="'+x.i+'"><b>'+x.n+' - AED '+x.p+'</b><p style="font-size:12px">'+(x.d||'')+'</p><button style="background:red" onclick="P.splice('+i+',1);localStorage.setItem(\'P3\',JSON.stringify(P));showP()">Delete</button></div>').join('')}function addP(){let n=document.getElementById('n').value,pr=document.getElementById('pr').value,ds=document.getElementById('d').value;if(!n||!pr||!fd){alert('Photo chuno');return}P.push({n:n,p:pr,d:ds,i:fd,t:fd.includes('video')?'vid':'img'});localStorage.setItem('P3',JSON.stringify(P));fd='';document.getElementById('msg').innerHTML='✅ Add Ho Gaya!';showP()}</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ms Trader - Little Luxury UAE</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f4f4;color:#111}
+  header{background:#000;color:#fff;text-align:center;padding:18px 12px}
+  header h1{margin:0;font-size:28px}
+  header p{margin:6px 0 0;color:#e0245e;font-size:14px}
+  .banner{position:relative;height:280px;background:#0d1f17;overflow:hidden}
+  .slide{position:absolute;inset:0;padding:40px 30px;opacity:0;transition:opacity .8s}
+  .slide.on{opacity:1}
+  .slide h2{font-family:Georgia,serif;font-size:34px;margin:0 0 10px;color:#fff}
+  .slide p{color:#cfd8d3;margin:0 0 18px}
+  .slide a{display:inline-block;background:#25d366;color:#000;font-weight:700;padding:12px 20px;border-radius:24px;text-decoration:none}
+  .social{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px}
+  .social a{color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:24px}
+  .fb{background:#1877f2}.tt{background:#000}.ig{background:#e1306c}.wa{background:#25d366}
+  .user{text-align:right;padding:0 20px 8px;font-size:14px;color:#444}
+  .user a{color:#e0245e;cursor:pointer;text-decoration:underline;margin-left:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:16px;max-width:1000px;margin:auto}
+  .card{background:#fff;border-radius:16px;padding:16px;text-align:center}
+  .img{height:220px;border-radius:10px;background:#cfe3f4 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:60px}
+  .card h3{margin:14px 0 4px}
+  .price{margin-bottom:12px}
+  .btn{background:#000;color:#fff;border:none;border-radius:24px;padding:12px 28px;font-size:16px;cursor:pointer}
+  dialog{border:none;border-radius:14px;padding:20px;width:90%;max-width:360px}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog input,dialog textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+  dialog .btn{width:100%;margin-top:8px;border-radius:8px}
+  .link{background:none;border:none;color:#555;width:100%;padding:10px;cursor:pointer;text-decoration:underline}
+  .err{color:#c00;font-size:13px;min-height:16px}
+  footer{text-align:center;padding:24px;color:#777;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ms Trader</h1>
+  <p>LITTLE LUXURY UAE - FREE DELIVERY</p>
+</header>
+
+<div class="banner">
+  <div class="slide on"><h2>Little Luxury</h2><p>Premium perfumes and gifts</p><a href="#products">Shop Now</a></div>
+  <div class="slide"><h2>Free Delivery</h2><p>Anywhere in the UAE</p><a href="#products">Shop Now</a></div>
+  <div class="slide"><h2>Order in 1 Minute</h2><p>Quick checkout, easy ordering</p><a href="#products">Order Now</a></div>
+</div>
+
+<div class="social">
+  <a class="fb" href="https://facebook.com/YOUR_PAGE" target="_blank">Facebook</a>
+  <a class="tt" href="https://tiktok.com/@YOUR_ACCOUNT" target="_blank">TikTok</a>
+  <a class="ig" href="https://instagram.com/YOUR_ACCOUNT" target="_blank">Instagram</a>
+  <a class="wa" id="waGroup" href="#" target="_blank">Join WhatsApp Group</a>
+</div>
+
+<div class="user" id="userBar"></div>
+<div class="grid" id="products"></div>
+<footer>Ms Trader UAE</footer>
+
+<dialog id="authDialog">
+  <h3 id="authTitle">Login</h3>
+  <input id="aName" placeholder="Your name" style="display:none">
+  <input id="aEmail" type="email" placeholder="Email">
+  <input id="aPass" type="password" placeholder="Password (min 6 characters)">
+  <div class="err" id="authErr"></div>
+  <button class="btn" id="authBtn">Login</button>
+  <button class="link" id="authSwitch">New here? Create account</button>
+  <button class="link" id="forgot">Forgot password?</button>
+  <button class="link" id="authCancel">Cancel</button>
+</dialog>
+
+<dialog id="orderDialog">
+  <h3 id="orderTitle">Order</h3>
+  <input id="oName" placeholder="Your name">
+  <input id="oPhone" type="tel" placeholder="Phone number">
+  <textarea id="oAddress" rows="3" placeholder="Full address (UAE)"></textarea>
+  <div class="err" id="orderErr"></div>
+  <button class="btn" id="oSubmit">Place Order</button>
+  <button class="link" id="orderCancel">Cancel</button>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         updateProfile, signOut, sendPasswordResetEmail }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, ADMIN_EMAIL, WHATSAPP_GROUP } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+$("waGroup").href = WHATSAPP_GROUP;
+
+const errText = e => {
+  const m = {
+    "auth/invalid-credential": "Wrong email or password",
+    "auth/user-not-found": "No account with this email",
+    "auth/wrong-password": "Wrong password",
+    "auth/invalid-email": "Email is not valid",
+    "auth/email-already-in-use": "This email is already registered. Use Login.",
+    "auth/weak-password": "Password must be at least 6 characters",
+    "auth/operation-not-allowed": "Email/Password is not enabled in Firebase",
+    "auth/unauthorized-domain": "Domain not added in Firebase Authorized domains",
+    "auth/network-request-failed": "No internet connection"
+  };
+  return (m[e.code] || "Error") + " (" + e.code + ")";
+};
+
+/* Banner */
+const slides = document.querySelectorAll(".slide");
+let si = 0;
+setInterval(() => {
+  slides[si].classList.remove("on");
+  si = (si + 1) % slides.length;
+  slides[si].classList.add("on");
+}, 3500);
+
+/* Products */
+const defaultProducts = [{ name: "Luxury Perfume", price: 99, image: "" }];
+async function loadProducts() {
+  let list = [];
+  try {
+    const snap = await getDocs(collection(db, "products"));
+    snap.forEach(d => list.push(d.data()));
+  } catch (e) { console.error(e); }
+  if (!list.length) list = defaultProducts;
+  $("products").innerHTML = "";
+  list.forEach(p => {
+    const card = document.createElement("div"); card.className = "card";
+    const img = document.createElement("div"); img.className = "img";
+    if (p.image) img.style.backgroundImage = `url("${p.image}")`; else img.textContent = "🧴";
+    const h = document.createElement("h3"); h.textContent = p.name;
+    const pr = document.createElement("div"); pr.className = "price"; pr.textContent = "AED " + p.price;
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Order Now";
+    b.onclick = () => openOrder(p);
+    card.append(img, h, pr, b);
+    $("products").append(card);
+  });
+}
+loadProducts();
+
+/* Auth */
+let signupMode = false, currentProduct = null, pendingProduct = null;
+function setMode(s) {
+  signupMode = s;
+  $("authTitle").textContent = s ? "Create account" : "Login";
+  $("authBtn").textContent = s ? "Create account" : "Login";
+  $("aName").style.display = s ? "block" : "none";
+  $("authSwitch").textContent = s ? "Already have an account? Login" : "New here? Create account";
+  $("authErr").textContent = "";
+}
+$("authSwitch").onclick = () => setMode(!signupMode);
+$("authCancel").onclick = () => $("authDialog").close();
+$("orderCancel").onclick = () => $("orderDialog").close();
+
+$("authBtn").onclick = async () => {
+  const email = $("aEmail").value.trim(), pass = $("aPass").value, name = $("aName").value.trim();
+  $("authErr").textContent = "";
+  try {
+    if (signupMode) {
+      if (!name) return $("authErr").textContent = "Please enter your name";
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+    $("authDialog").close();
+    if (pendingProduct) { const p = pendingProduct; pendingProduct = null; openOrder(p); }
+  } catch (e) { $("authErr").textContent = errText(e); }
+};
+
+$("forgot").onclick = async () => {
+  const email = $("aEmail").value.trim();
+  if (!email) return $("authErr").textContent = "Type your email first";
+  try {
+    await sendPasswordResetEmail(auth, email);
+    $("authErr").style.color = "green";
+    $("authErr").textContent = "Reset link sent to your email";
+  } catch (e) { $("authErr").style.color = "#c00"; $("authErr").textContent = errText(e); }
+};
+
+onAuthStateChanged(auth, user => {
+  const bar = $("userBar");
+  bar.innerHTML = "";
+  if (user) {
+    bar.append("Hi, " + (user.displayName || user.email));
+    if (user.email === ADMIN_EMAIL) {
+      const ad = document.createElement("a"); ad.textContent = "Admin"; ad.href = "admin.html"; bar.append(ad);
+    }
+    const a = document.createElement("a"); a.textContent = "Logout"; a.onclick = () => signOut(auth);
+    bar.append(a);
+  } else {
+    const a = document.createElement("a"); a.textContent = "Login / Sign up";
+    a.onclick = () => { setMode(false); $("authDialog").showModal(); };
+    bar.append(a);
+  }
+});
+
+/* Order -> Firebase (WhatsApp pe nahi jata) */
+function openOrder(p) {
+  if (!auth.currentUser) { pendingProduct = p; setMode(false); $("authDialog").showModal(); return; }
+  currentProduct = p;
+  $("orderTitle").textContent = p.name + " - AED " + p.price;
+  $("oName").value = auth.currentUser.displayName || "";
+  $("orderErr").textContent = "";
+  $("orderDialog").showModal();
+}
+
+$("oSubmit").onclick = async () => {
+  const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), address = $("oAddress").value.trim();
+  if (!name || !phone || !address) return $("orderErr").textContent = "Please fill all fields";
+  $("oSubmit").disabled = true;
+  try {
+    await addDoc(collection(db, "orders"), {
+      userId: auth.currentUser.uid,
+      email: auth.currentUser.email || "",
+      customerName: name, phone, address,
+      product: currentProduct.name,
+      price: currentProduct.price,
+      status: "new",
+      createdAt: serverTimestamp()
+    });
+    $("orderDialog").close();
+    $("oPhone").value = ""; $("oAddress").value = "";
+    alert("Order placed! We will contact you soon.");
+  } catch (e) {
+    console.error(e);
+    $("orderErr").textContent = "Order failed (" + (e.code || "error") + ")";
+  }
+  $("oSubmit").disabled = false;
+};
+</script>
+</body>
+</html>
