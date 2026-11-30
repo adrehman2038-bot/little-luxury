@@ -3,172 +3,230 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ms Trader UAE</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0a0a'/%3E%3Ctext x='32' y='43' font-size='30' font-weight='bold' text-anchor='middle' fill='%23d4af37' font-family='serif'%3EMS%3C/text%3E%3C/svg%3E">
+<title>Ms Trader - Little Luxury UAE</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Roboto,Arial,sans-serif;background:#f5f5f5;color:#111}
-header{background:#000;color:#fff;text-align:center;padding:10px}
-header h1{margin:0;font-size:22px}
-header small{color:#e11d48;font-size:10px}
-.slider{position:relative;width:100%;height:150px;overflow:hidden;background:#222}
-.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
-.slider img.on{opacity:1}
-.dots{position:absolute;bottom:6px;left:0;right:0;text-align:center}
-.dots span{display:inline-block;width:7px;height:7px;margin:0 3px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
-.dots span.on{background:#fff}
-.social{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px}
-.social a{color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:7px 12px;border-radius:14px}
-.fb{background:#1877f2}.tt{background:#000}.ig{background:#e1306c}.wa{background:#25d366}
-.card{background:#fff;margin:0 8px 10px;padding:8px;border-radius:10px;text-align:center}
-.card img{width:100%;height:150px;object-fit:cover;border-radius:6px}
-.card h3{margin:10px 0 4px;font-size:15px}
-.card p{margin:4px 0 10px;font-size:13px}
-button{font:inherit;cursor:pointer}
-.btn{background:#000;color:#fff;border:0;border-radius:14px;padding:8px 18px;font-size:12px}
-.pay{display:block;background:#000;color:#fff;margin:0 8px;padding:10px;border-radius:20px;text-align:center;font-size:11px}
-.foot{text-align:center;font-size:12px;padding:12px}
-.foot a{color:#999;font-size:10px;text-decoration:none}
-.user{font-size:11px;text-align:right;padding:0 12px 6px;color:#444}
-.user button{background:none;border:0;color:#e11d48;text-decoration:underline;font-size:11px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
-.overlay.show{display:flex}
-.modal{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
-.modal h2{margin:0 0 4px;font-size:17px}
-.modal .sub{margin:0 0 12px;font-size:12px;color:#555}
-.tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1;padding:8px;border:1px solid #ccc;background:#fff;border-radius:8px;font-size:12px}
-.tabs button.on{background:#000;color:#fff;border-color:#000}
-input{width:100%;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:8px;font-size:14px}
-.full{width:100%;padding:11px;border-radius:20px;margin-top:4px;font-size:13px}
-.err{color:#e11d48;font-size:12px;min-height:16px;margin:0 0 6px}
-.opt{width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #000;background:#fff;font-size:13px}
-.opt.cancel{border-color:#ccc;color:#b00020}
-.sum{background:#f5f5f5;border-radius:8px;padding:8px;font-size:12px;margin-bottom:10px}
-#admin{display:none;padding:10px}
-.panel{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px}
-.panel h3{margin:0 0 8px;font-size:15px}
-.brow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.brow img{width:110px;height:50px;object-fit:cover;border-radius:6px}
-.small{font-size:11px;padding:6px 10px;border-radius:10px;border:1px solid #b00020;background:#fff;color:#b00020}
-.ok{border-color:#16a34a;color:#16a34a}
-.order{border-top:1px solid #eee;padding:8px 0;font-size:12px;line-height:1.6}
-.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:10px;background:#fde68a}
-.tag.done{background:#bbf7d0}
-.muted{color:#777;font-size:12px}
-.card .old{text-decoration:line-through;color:#999;margin-left:6px;font-size:12px}
-.card .desc{font-size:12px;color:#555;margin:0 0 10px}
-textarea{width:100%;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:8px;font:inherit;font-size:14px}
-.prow{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:12px}
-.prow img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f4f4;color:#111}
+  header{background:#000;color:#fff;text-align:center;padding:18px 12px}
+  header h1{margin:0;font-size:28px}
+  header p{margin:6px 0 0;color:#e0245e;font-size:14px;letter-spacing:.5px}
+  .banner{position:relative;height:300px;background:#0d1f17;overflow:hidden}
+  .slide{position:absolute;inset:0;padding:40px 30px;opacity:0;transition:opacity .8s}
+  .slide.on{opacity:1}
+  .slide h2{font-family:Georgia,serif;font-size:36px;margin:0 0 10px;color:#fff}
+  .slide p{color:#cfd8d3;margin:0 0 18px}
+  .slide a{display:inline-block;background:#25d366;color:#000;font-weight:700;padding:12px 20px;border-radius:24px;text-decoration:none}
+  .social{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px}
+  .social a{color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:24px}
+  .fb{background:#1877f2}.tt{background:#000}.ig{background:#e1306c}.wa{background:#25d366}
+  .user{text-align:right;padding:0 20px 8px;font-size:14px;color:#444}
+  .user a{color:#e0245e;cursor:pointer;text-decoration:underline}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:16px;max-width:1000px;margin:auto}
+  .card{background:#fff;border-radius:16px;padding:16px;text-align:center}
+  .img{height:220px;border-radius:10px;background:#cfe3f4 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:60px}
+  .card h3{margin:14px 0 4px}
+  .card .price{margin-bottom:12px}
+  .btn{background:#000;color:#fff;border:none;border-radius:24px;padding:12px 28px;font-size:16px;cursor:pointer}
+  dialog{border:none;border-radius:14px;padding:20px;width:90%;max-width:360px}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog input,dialog textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+  dialog .btn{width:100%;margin-top:8px;border-radius:8px}
+  .link{background:none;border:none;color:#555;width:100%;padding:10px;cursor:pointer;text-decoration:underline}
+  .err{color:#c00;font-size:13px;min-height:16px}
+  footer{text-align:center;padding:24px;color:#777;font-size:13px}
 </style>
 </head>
 <body>
 
-<div id="store">
-  <header><div style="width:56px;height:56px;border-radius:50%;border:3px solid #d4af37;color:#d4af37;font:bold 22px Georgia,serif;display:flex;align-items:center;justify-content:center;margin:0 auto 4px">MS</div><h1>Ms Trader</h1><small>LITTLE LUXURY UAE - FREE DELIVERY</small></header>
-  <div class="slider" id="slider"></div>
+<header>
+  <h1>Ms Trader</h1>
+  <p>LITTLE LUXURY UAE - FREE DELIVERY</p>
+</header>
 
-  <div class="social">
-    <a class="fb" href="https://facebook.com" target="_blank">📘 Facebook</a>
-    <a class="tt" href="https://tiktok.com" target="_blank">🎵 TikTok</a>
-    <a class="ig" href="https://instagram.com" target="_blank">📸 Instagram</a>
-    <a class="wa" href="https://wa.me/923463604853" target="_blank">💬 WhatsApp</a>
-  </div>
-
-  <div class="user" id="userBar" style="display:none"></div>
-  <div id="products"></div>
-
-  <div class="pay" id="payLine">💳 Pay with Payoneer / Card<br>abrehman16241@gmail.com</div>
-  <div class="foot">Ms Trader UAE - COD Available - WhatsApp: 03463604853<br><a href="#admin">Admin</a></div>
+<div class="banner" id="banner">
+  <div class="slide on"><h2>Little Luxury</h2><p>Premium perfumes and gifts</p><a href="#products">Shop Now</a></div>
+  <div class="slide"><h2>Free Delivery</h2><p>Anywhere in the UAE</p><a href="#products">Shop Now</a></div>
+  <div class="slide"><h2>Order in 1 Minute</h2><p>Quick checkout, easy ordering</p><a href="#products">Order Now</a></div>
 </div>
 
-<div id="admin">
-  <div class="panel"><a href="#" style="font-size:12px">← Back to store</a></div>
-
-  <div class="panel" id="loginPanel">
-    <h3>Admin Login</h3>
-    <input id="aMail" type="email" placeholder="Admin email">
-    <input id="aPass" type="password" placeholder="Password">
-    <p class="err" id="aErr"></p>
-    <button class="btn full" id="aGo" type="button">Login</button>
-  </div>
-
-  <div id="adminBody" style="display:none">
-    <div class="panel">
-      <h3>Products <span class="muted" id="prCount"></span></h3>
-      <div id="prList"><p class="muted">No products yet.</p></div>
-      <h3 id="prFormT" style="margin-top:14px">Add product</h3>
-      <input id="prName" placeholder="Product name">
-      <input id="prPrice" type="number" min="0" step="0.01" placeholder="Price (AED)">
-      <input id="prOld" type="number" min="0" step="0.01" placeholder="Old price (optional)">
-      <textarea id="prDesc" rows="3" placeholder="Description"></textarea>
-      <input id="prFile" type="file" accept="image/*">
-      <p class="err" id="prErr"></p>
-      <button class="btn full" id="prSave" type="button">Save Product</button>
-      <button class="opt cancel full" id="prCancel" type="button" style="display:none;margin-top:8px">Cancel edit</button>
-    </div>
-    <div class="panel">
-      <h3>Banners</h3>
-      <p class="muted">Banners change automatically every 5 seconds on the store.</p>
-      <div id="bannerList"></div>
-      <input id="bFile" type="file" accept="image/*">
-      <p class="err" id="bErr"></p>
-      <button class="btn full" id="bAdd" type="button">Add Banner</button>
-    </div>
-    <div class="panel">
-      <h3>Payoneer Settings</h3>
-      <p class="muted">This email is shown to customers who choose Payoneer / Card.</p>
-      <input id="pPay" type="email" placeholder="Payoneer email">
-      <p class="err" id="pErr"></p>
-      <button class="btn full" id="pSave" type="button">Save Payoneer Email</button>
-    </div>
-    <div class="panel">
-      <h3>Orders <span class="muted" id="ordCount"></span></h3>
-      <div id="orderList"><p class="muted">No orders yet.</p></div>
-    </div>
-    <button class="opt cancel" id="aOut" type="button">Logout</button>
-  </div>
+<div class="social">
+  <a class="fb" href="https://facebook.com/YOUR_PAGE" target="_blank">Facebook</a>
+  <a class="tt" href="https://tiktok.com/@YOUR_ACCOUNT" target="_blank">TikTok</a>
+  <a class="ig" href="https://instagram.com/YOUR_ACCOUNT" target="_blank">Instagram</a>
+  <a class="wa" id="waGroup" href="#" target="_blank">Join WhatsApp Group</a>
 </div>
 
-<div class="overlay" id="regBox">
-  <div class="modal">
-    <h2>Register First</h2>
-    <p class="sub">Please register with your Gmail or phone number to place an order.</p>
-    <input id="rName" placeholder="Your name">
-    <div class="tabs">
-      <button id="tabPhone" class="on" type="button">📱 Phone Number</button>
-      <button id="tabMail" type="button">✉️ Gmail</button>
-    </div>
-    <input id="rContact" type="tel" placeholder="Phone number (e.g. 0501234567)">
-    <p class="err" id="rErr"></p>
-    <button class="btn full" id="rGo" type="button">Register &amp; Continue</button>
-    <button class="opt cancel full" id="rCancel" type="button" style="margin-top:8px">Cancel</button>
-  </div>
-</div>
+<div class="user" id="userBar"></div>
 
-<div class="overlay" id="ordBox">
-  <div class="modal">
-    <h2>Confirm Your Order</h2>
-    <div class="sum" id="ordSum"></div>
-    <input id="cName" placeholder="Full name">
-    <input id="cPhone" type="tel" placeholder="Phone / WhatsApp number">
-    <input id="cCity" placeholder="City (e.g. Dubai)">
-    <input id="cCountry" placeholder="Country" value="UAE">
-    <input id="cAddr" placeholder="Full address (area, street, building, flat)">
-    <p class="err" id="cErr"></p>
-    <div id="ordOpts">
-      <button class="opt" id="oCod" type="button">💵 COD - Cash on Delivery</button>
-      <button class="opt" id="oPay" type="button">💳 Payoneer / Card</button>
-      <button class="opt" id="oBank" type="button">🏦 HBL Bank Transfer</button>
-      <button class="opt cancel" id="oCancel" type="button">❌ Cancel</button>
-    </div>
-  </div>
-</div>
+<div class="grid" id="products"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="app.js?v=4"></script>
+<footer>Ms Trader UAE</footer>
+
+<dialog id="authDialog">
+  <h3 id="authTitle">Login</h3>
+  <input id="aName" placeholder="Your name" style="display:none">
+  <input id="aEmail" type="email" placeholder="Email">
+  <input id="aPass" type="password" placeholder="Password (min 6 characters)">
+  <div class="err" id="authErr"></div>
+  <button class="btn" id="authBtn">Login</button>
+  <button class="link" id="authSwitch">New here? Create account</button>
+  <button class="link" onclick="authDialog.close()">Cancel</button>
+</dialog>
+
+<dialog id="orderDialog">
+  <h3 id="orderTitle">Order</h3>
+  <input id="oName" placeholder="Your name">
+  <input id="oPhone" type="tel" placeholder="Phone number">
+  <textarea id="oAddress" rows="3" placeholder="Full address (UAE)"></textarea>
+  <div class="err" id="orderErr"></div>
+  <button class="btn" id="oSubmit">Place Order</button>
+  <button class="link" onclick="orderDialog.close()">Cancel</button>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* 1) APNI FIREBASE CONFIG YAHAN PASTE KAREIN */
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  messagingSenderId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+/* 2) APNA WHATSAPP GROUP LINK YAHAN */
+const WHATSAPP_GROUP = "https://chat.whatsapp.com/XXXXXXXXXXXX";
+
+document.getElementById("waGroup").href = WHATSAPP_GROUP;
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+const slides = document.querySelectorAll(".slide");
+let si = 0;
+setInterval(() => {
+  slides[si].classList.remove("on");
+  si = (si + 1) % slides.length;
+  slides[si].classList.add("on");
+}, 3500);
+
+const defaultProducts = [
+  { name: "Luxury Perfume", price: 99, image: "" }
+];
+
+async function loadProducts() {
+  let list = [];
+  try {
+    const snap = await getDocs(collection(db, "products"));
+    snap.forEach(d => list.push(d.data()));
+  } catch (e) { console.error(e); }
+  if (!list.length) list = defaultProducts;
+
+  $("products").innerHTML = "";
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const img = document.createElement("div");
+    img.className = "img";
+    if (p.image) img.style.backgroundImage = `url("${p.image}")`; else img.textContent = "🧴";
+    const h = document.createElement("h3"); h.textContent = p.name;
+    const pr = document.createElement("div"); pr.className = "price"; pr.textContent = "AED " + p.price;
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Order Now";
+    b.onclick = () => openOrder(p);
+    card.append(img, h, pr, b);
+    $("products").append(card);
+  });
+}
+loadProducts();
+
+let signupMode = false;
+function setMode(s) {
+  signupMode = s;
+  $("authTitle").textContent = s ? "Create account" : "Login";
+  $("authBtn").textContent = s ? "Create account" : "Login";
+  $("aName").style.display = s ? "block" : "none";
+  $("authSwitch").textContent = s ? "Already have an account? Login" : "New here? Create account";
+  $("authErr").textContent = "";
+}
+$("authSwitch").onclick = () => setMode(!signupMode);
+
+$("authBtn").onclick = async () => {
+  const email = $("aEmail").value.trim(), pass = $("aPass").value, name = $("aName").value.trim();
+  try {
+    if (signupMode) {
+      if (!name) return $("authErr").textContent = "Please enter your name";
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+    $("authDialog").close();
+    if (pendingProduct) { const p = pendingProduct; pendingProduct = null; openOrder(p); }
+  } catch (e) {
+    $("authErr").textContent = e.code === "auth/invalid-credential" ? "Wrong email or password"
+      : e.code === "auth/email-already-in-use" ? "This email is already registered"
+      : e.code === "auth/weak-password" ? "Password must be at least 6 characters"
+      : "Could not sign in. Check your details.";
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  const bar = $("userBar");
+  bar.innerHTML = "";
+  if (user) {
+    bar.append("Hi, " + (user.displayName || user.email) + " · ");
+    const a = document.createElement("a"); a.textContent = "Logout";
+    a.onclick = () => signOut(auth);
+    bar.append(a);
+  } else {
+    const a = document.createElement("a"); a.textContent = "Login / Sign up";
+    a.onclick = () => { setMode(false); $("authDialog").showModal(); };
+    bar.append(a);
+  }
+});
+
+let currentProduct = null, pendingProduct = null;
+
+function openOrder(p) {
+  if (!auth.currentUser) { pendingProduct = p; setMode(false); $("authDialog").showModal(); return; }
+  currentProduct = p;
+  $("orderTitle").textContent = p.name + " - AED " + p.price;
+  $("oName").value = auth.currentUser.displayName || "";
+  $("orderErr").textContent = "";
+  $("orderDialog").showModal();
+}
+
+$("oSubmit").onclick = async () => {
+  const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), address = $("oAddress").value.trim();
+  if (!name || !phone || !address) return $("orderErr").textContent = "Please fill all fields";
+  $("oSubmit").disabled = true;
+  try {
+    await addDoc(collection(db, "orders"), {
+      userId: auth.currentUser.uid,
+      email: auth.currentUser.email || "",
+      customerName: name,
+      phone, address,
+      product: currentProduct.name,
+      price: currentProduct.price,
+      status: "new",
+      createdAt: serverTimestamp()
+    });
+    $("orderDialog").close();
+    $("oPhone").value = ""; $("oAddress").value = "";
+    alert("Order placed! We will contact you soon.");
+  } catch (e) {
+    console.error(e);
+    $("orderErr").textContent = "Order failed. Please try again.";
+  }
+  $("oSubmit").disabled = false;
+};
+</script>
 </body>
 </html>
