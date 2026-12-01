@@ -8,17 +8,17 @@ header{background:#000;color:#fff;padding:14px 16px;display:flex;justify-content
 main{max-width:900px;margin:auto;padding:16px}.box{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit}
 input[type=checkbox]{width:auto}
-.btn{background:#000;color:#fff;border:none;border-radius:8px;padding:11px 20px;font-size:15px;cursor:pointer;margin-top:6px}
+.btn{background:#000;color:#fff;border:none;border-radius:8px;padding:11px 18px;font-size:15px;cursor:pointer;margin:6px 6px 0 0}
 .red{background:#c0153f}.grey{background:#666}
 .order{border:1px solid #e3e3e3;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5}
 .order.fresh{border-color:#25d366;background:#f0fff5}
 .tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee}
-.new{background:#ffe3a3}.done{background:#bdf0c8}.cancelled{background:#f5b9b9}
+.new{background:#ffe3a3}.shipped{background:#cfe3ff}.done{background:#bdf0c8}.cancelled{background:#f5b9b9}
 .item{display:flex;gap:10px;align-items:center;border:1px solid #e3e3e3;border-radius:10px;padding:8px;margin-top:8px}
 .item img{width:70px;height:70px;object-fit:cover;border-radius:8px}
 .err{color:#c00;font-size:13px;min-height:16px;word-break:break-word}
 #alertBar{display:none;background:#25d366;color:#000;font-weight:700;padding:12px;text-align:center}
-.hide{display:none}
+.hide{display:none}small{color:#666}
 </style></head><body>
 <div id="alertBar"></div>
 <header><b>Ms Trader Manager</b><button class="btn red hide" id="logout">Logout</button></header>
@@ -28,34 +28,35 @@ input[type=checkbox]{width:auto}
   <input id="email" type="email" value="adrehman2038@gmail.com">
   <input id="pass" type="password" placeholder="Password">
   <div class="err" id="loginErr"></div>
-  <button class="btn" id="loginBtn">Login</button>
-  <button class="btn grey" id="forgotBtn">Forgot password</button>
+  <button class="btn" id="loginBtn">Login</button><button class="btn grey" id="forgotBtn">Forgot password</button>
 </div>
 <div id="panel" class="hide">
   <div class="box"><h3>Orders <span id="count"></span></h3><div id="orders">Loading...</div></div>
 
   <div class="box"><h3>Banners</h3>
     <input id="bFile" type="file" accept="image/*">
-    <button class="btn" id="addBanner">Add banner</button> <span id="bMsg"></span>
+    <button class="btn" id="addBanner">Add banner</button><span id="bMsg"></span>
     <div id="bList"></div></div>
 
-  <div class="box"><h3>Products</h3>
+  <div class="box"><h3 id="pTitle">Add product</h3>
     <input id="pName" placeholder="Product name">
     <input id="pPrice" type="number" placeholder="Price (AED)">
-    <textarea id="pDesc" rows="3" placeholder="Description"></textarea>
-    <input id="pFile" type="file" accept="image/*">
-    <button class="btn" id="addProduct">Add product</button> <span id="pMsg"></span>
+    <textarea id="pDesc" rows="4" placeholder="Description"></textarea>
+    <small>Photos (kai ek saath chun sakte hain, pehli photo main hogi)</small>
+    <input id="pFile" type="file" accept="image/*" multiple>
+    <div id="pPhotos"></div>
+    <textarea id="pVideos" rows="3" placeholder="Video links, har line mein ek (YouTube link ya .mp4 file ka naam/link)"></textarea>
+    <button class="btn" id="addProduct">Add product</button><button class="btn grey hide" id="cancelEdit">Cancel edit</button>
+    <button class="btn red hide" id="clearPhotos">Remove all photos</button><div id="pMsg"></div>
     <div id="pList"></div></div>
 
   <div class="box"><h3>Payment and social accounts</h3>
     <label><input type="checkbox" id="sCod" checked> Cash on Delivery (COD)</label>
     <input id="sPay" placeholder="Payoneer account (email or ID)">
-    <textarea id="sPayNote" rows="2" placeholder="Payoneer instructions (e.g. send amount, then enter reference)"></textarea>
-    <input id="sFb" placeholder="Facebook link">
-    <input id="sTt" placeholder="TikTok link">
-    <input id="sIg" placeholder="Instagram link">
-    <input id="sWa" placeholder="WhatsApp group link">
-    <button class="btn" id="saveSet">Save settings</button> <span id="sMsg"></span></div>
+    <textarea id="sPayNote" rows="2" placeholder="Payoneer instructions"></textarea>
+    <input id="sFb" placeholder="Facebook link"><input id="sTt" placeholder="TikTok link">
+    <input id="sIg" placeholder="Instagram link"><input id="sWa" placeholder="WhatsApp group link">
+    <button class="btn" id="saveSet">Save settings</button><span id="sMsg"></span></div>
 </div></main>
 
 <script type="module">
@@ -64,55 +65,35 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordRe
 import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
-  apiKey: "AIzaSyAc6PuYy9CD5LcDAuM_Exl_WDFS4c_LEDA",
-  authDomain: "ms-trader-6d3ed.firebaseapp.com",
-  projectId: "ms-trader-6d3ed",
-  storageBucket: "ms-trader-6d3ed.firebasestorage.app",
-  messagingSenderId: "160511447025",
-  appId: "1:160511447025:web:d80fcfbfcfe4c8758bfe50"
+  apiKey: "AIzaSyAc6PuYy9CD5LcDAuM_Exl_WDFS4c_LEDA", authDomain: "ms-trader-6d3ed.firebaseapp.com",
+  projectId: "ms-trader-6d3ed", storageBucket: "ms-trader-6d3ed.firebasestorage.app",
+  messagingSenderId: "160511447025", appId: "1:160511447025:web:d80fcfbfcfe4c8758bfe50"
 });
 const ADMIN_EMAIL = "adrehman2038@gmail.com";
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const fresh = new Set();
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 
 function beep() {
   try {
     const c = new (window.AudioContext || window.webkitAudioContext)();
-    [880, 1100, 880].forEach((f, i) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.frequency.value = f; o.connect(g); g.connect(c.destination); g.gain.value = .2;
-      o.start(c.currentTime + i * .25); o.stop(c.currentTime + i * .25 + .2);
-    });
+    [880, 1100, 880].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.connect(g); g.connect(c.destination); g.gain.value = .2; o.start(c.currentTime + i * .25); o.stop(c.currentTime + i * .25 + .2); });
   } catch (e) {}
 }
-
-// photo ko chota karke text (base64) bana deta hai, Firebase Storage ki zaroorat nahi
-function shrink(file, max, q) {
-  return new Promise(res => {
-    const r = new FileReader();
-    r.onload = () => {
-      const i = new Image();
-      i.onload = () => {
-        const s = Math.min(1, max / i.width), c = document.createElement("canvas");
-        c.width = i.width * s; c.height = i.height * s;
-        c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
-        res(c.toDataURL("image/jpeg", q));
-      };
-      i.src = r.result;
-    };
-    r.readAsDataURL(file);
-  });
+// photo ko chota karke text bana deta hai (Firebase Storage ki zaroorat nahi)
+const shrink = (file, max, q) => new Promise(res => {
+  const r = new FileReader();
+  r.onload = () => { const i = new Image(); i.onload = () => {
+    const s = Math.min(1, max / i.width), c = document.createElement("canvas"); c.width = i.width * s; c.height = i.height * s;
+    c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", q)); }; i.src = r.result; };
+  r.readAsDataURL(file);
+});
+function item(src, text, btns) {
+  const d = mk("div", "item"); if (src) { const i = mk("img"); i.src = src; d.append(i); }
+  const t = mk("div"); t.style.flex = 1; t.textContent = text; d.append(t, ...btns); return d;
 }
-
-function item(src, text, onDel) {
-  const d = document.createElement("div"); d.className = "item";
-  if (src) { const i = document.createElement("img"); i.src = src; d.append(i); }
-  const t = document.createElement("div"); t.style.flex = 1; t.textContent = text;
-  const x = document.createElement("button"); x.className = "btn red"; x.textContent = "Delete";
-  x.onclick = () => { if (confirm("Delete?")) onDel(); };
-  d.append(t, x); return d;
-}
+const btn = (txt, cls, fn) => { const b = mk("button", "btn " + cls, txt); b.onclick = fn; return b; };
 
 $("loginBtn").onclick = async () => {
   $("loginErr").style.color = "#c00"; $("loginErr").textContent = "Please wait..."; beep();
@@ -128,21 +109,17 @@ $("logout").onclick = () => signOut(auth);
 let unsub = null, first = true;
 onAuthStateChanged(auth, user => {
   const ok = user && user.email === ADMIN_EMAIL;
-  $("loginBox").classList.toggle("hide", !!ok);
-  $("panel").classList.toggle("hide", !ok);
-  $("logout").classList.toggle("hide", !user);
+  $("loginBox").classList.toggle("hide", !!ok); $("panel").classList.toggle("hide", !ok); $("logout").classList.toggle("hide", !user);
   if (user && !ok) { $("loginErr").textContent = "This account is not admin"; signOut(auth); return; }
   if (unsub) { unsub(); unsub = null; }
   if (!ok) return;
   if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
-  loadBanners(); loadProducts(); loadSettings();
-  first = true;
+  loadBanners(); loadProducts(); loadSettings(); first = true;
   unsub = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
     if (!first) snap.docChanges().forEach(ch => {
       if (ch.type !== "added") return;
       const o = ch.doc.data(); fresh.add(ch.doc.id); beep();
-      $("alertBar").style.display = "block";
-      $("alertBar").textContent = "New order: " + o.product + " - " + o.customerName;
+      $("alertBar").style.display = "block"; $("alertBar").textContent = "New order: " + o.product + " - " + o.customerName;
       setTimeout(() => $("alertBar").style.display = "none", 8000);
       if ("Notification" in window && Notification.permission === "granted") new Notification("New order", { body: o.product + " - AED " + o.price });
     });
@@ -151,33 +128,36 @@ onAuthStateChanged(auth, user => {
 });
 
 function render(snap) {
-  const box = $("orders");
-  const n = snap.docs.filter(d => d.data().status === "new").length;
+  const box = $("orders"), n = snap.docs.filter(d => d.data().status === "new").length;
   $("count").textContent = "(" + snap.size + " total, " + n + " new)";
   document.title = (n ? "(" + n + ") " : "") + "Ms Trader Manager";
   box.innerHTML = snap.empty ? "No orders yet." : "";
   snap.forEach(d => {
-    const o = d.data(), div = document.createElement("div");
-    div.className = "order" + (fresh.has(d.id) ? " fresh" : "");
-    const t = document.createElement("b"); t.textContent = o.product + " - AED " + o.price + " ";
-    const tag = document.createElement("span"); tag.className = "tag " + o.status; tag.textContent = o.status;
-    const info = document.createElement("div");
+    const o = d.data(), div = mk("div", "order" + (fresh.has(d.id) ? " fresh" : ""));
+    const info = mk("div");
     info.innerText = "Name: " + o.customerName + "\nPhone: " + o.phone + "\nAddress: " + o.address + "\nEmail: " + o.email +
-      "\nPayment: " + (o.paymentMethod || "COD") + (o.paymentRef ? " (Ref: " + o.paymentRef + ")" : "") +
-      "\n" + (o.createdAt ? o.createdAt.toDate().toLocaleString() : "");
-    const sel = document.createElement("select");
-    ["new", "done", "cancelled"].forEach(s => { const op = document.createElement("option"); op.value = s; op.textContent = s; if (s === o.status) op.selected = true; sel.append(op); });
+      "\nPayment: " + (o.paymentMethod || "COD") + (o.paymentRef ? " (Ref: " + o.paymentRef + ")" : "") + "\n" + (o.createdAt ? o.createdAt.toDate().toLocaleString() : "");
+    const sel = mk("select");
+    ["new", "shipped", "done", "cancelled"].forEach(s => { const op = mk("option", "", s); op.value = s; if (s === o.status) op.selected = true; sel.append(op); });
     sel.onchange = () => updateDoc(doc(db, "orders", d.id), { status: sel.value });
-    const del = document.createElement("button"); del.className = "btn red"; del.textContent = "Delete";
-    del.onclick = () => { if (confirm("Delete this order?")) deleteDoc(doc(db, "orders", d.id)); };
-    div.append(t, tag, info, sel, del); box.append(div);
+    const tc = mk("input"); tc.placeholder = "Courier (e.g. Aramex)"; tc.value = o.courier || "";
+    const tn = mk("input"); tn.placeholder = "Tracking number"; tn.value = o.trackingNumber || "";
+    const ts = btn("Save tracking", "grey", async () => {
+      const u = { courier: tc.value.trim(), trackingNumber: tn.value.trim() };
+      if (u.trackingNumber && o.status === "new") u.status = "shipped";
+      await updateDoc(doc(db, "orders", d.id), u);
+    });
+    const del = btn("Delete", "red", () => { if (confirm("Delete this order?")) deleteDoc(doc(db, "orders", d.id)); });
+    const tag = mk("span", "tag " + o.status, o.status);
+    const t = mk("b", "", o.product + " - AED " + o.price + " ");
+    div.append(t, tag, info, sel, tc, tn, ts, del); box.append(div);
   });
 }
 
 async function loadBanners() {
   const s = await getDocs(query(collection(db, "banners"), orderBy("order"))), b = $("bList");
   b.innerHTML = s.empty ? "No banners yet." : "";
-  s.forEach(d => b.append(item(d.data().img, "Banner", () => deleteDoc(doc(db, "banners", d.id)).then(loadBanners))));
+  s.forEach(d => b.append(item(d.data().img, "Banner", [btn("Delete", "red", () => { if (confirm("Delete?")) deleteDoc(doc(db, "banners", d.id)).then(loadBanners); })])));
 }
 $("addBanner").onclick = async () => {
   const f = $("bFile").files[0]; if (!f) return $("bMsg").textContent = "Select an image";
@@ -190,34 +170,59 @@ $("addBanner").onclick = async () => {
   } catch (e) { $("bMsg").textContent = "Failed: " + (e.code || e.message); }
 };
 
+/* Products: kai photos, videos, edit */
+let editId = null, curImages = [];
+const prods = {};
+function photoInfo() {
+  $("pPhotos").innerHTML = ""; $("clearPhotos").classList.toggle("hide", !curImages.length);
+  if (curImages.length) { const s = mk("small", "", curImages.length + " photo(s) saved. Nayi photos inme add hongi."); $("pPhotos").append(s); }
+}
+function resetForm() {
+  editId = null; curImages = []; ["pName", "pPrice", "pDesc", "pVideos", "pFile"].forEach(k => $(k).value = "");
+  $("pTitle").textContent = "Add product"; $("addProduct").textContent = "Add product"; $("cancelEdit").classList.add("hide"); photoInfo();
+}
+$("cancelEdit").onclick = resetForm;
+$("clearPhotos").onclick = () => { curImages = []; photoInfo(); };
 async function loadProducts() {
   const s = await getDocs(collection(db, "products")), b = $("pList");
   b.innerHTML = s.empty ? "No products yet." : "";
-  s.forEach(d => { const p = d.data(); b.append(item(p.image, p.name + " - AED " + p.price, () => deleteDoc(doc(db, "products", d.id)).then(loadProducts))); });
+  s.forEach(d => {
+    const p = d.data(); prods[d.id] = p;
+    const imgs = p.images || (p.image ? [p.image] : []);
+    b.append(item(imgs[0], p.name + " - AED " + p.price + " (" + imgs.length + " photos, " + (p.videos || []).length + " videos)", [
+      btn("Edit", "grey", () => {
+        editId = d.id; curImages = [...imgs];
+        $("pName").value = p.name; $("pPrice").value = p.price; $("pDesc").value = p.description || ""; $("pVideos").value = (p.videos || []).join("\n");
+        $("pTitle").textContent = "Edit product"; $("addProduct").textContent = "Save changes"; $("cancelEdit").classList.remove("hide"); photoInfo();
+        $("pTitle").scrollIntoView({ behavior: "smooth" });
+      }),
+      btn("Delete", "red", () => { if (confirm("Delete?")) deleteDoc(doc(db, "products", d.id)).then(loadProducts); })
+    ]));
+  });
 }
 $("addProduct").onclick = async () => {
-  const name = $("pName").value.trim(), price = Number($("pPrice").value), description = $("pDesc").value.trim(), f = $("pFile").files[0];
+  const name = $("pName").value.trim(), price = Number($("pPrice").value), description = $("pDesc").value.trim();
+  const videos = $("pVideos").value.split("\n").map(x => x.trim()).filter(Boolean);
   if (!name || !price) return $("pMsg").textContent = "Enter name and price";
   $("pMsg").textContent = "Saving...";
   try {
-    const image = f ? await shrink(f, 600, .7) : "";
-    await addDoc(collection(db, "products"), { name, price, description, image, createdAt: serverTimestamp() });
-    $("pMsg").textContent = "Product added";
-    $("pName").value = $("pPrice").value = $("pDesc").value = $("pFile").value = ""; loadProducts();
+    const add = []; for (const f of $("pFile").files) add.push(await shrink(f, 700, .65));
+    const images = [...curImages, ...add];
+    if (JSON.stringify(images).length > 900000) return $("pMsg").textContent = "Photos bohat zyada hain (limit ~12). Kuch kam karein.";
+    const data = { name, price, description, image: images[0] || "", images, videos };
+    if (editId) await updateDoc(doc(db, "products", editId), data);
+    else await addDoc(collection(db, "products"), { ...data, createdAt: serverTimestamp() });
+    $("pMsg").textContent = editId ? "Saved" : "Product added"; resetForm(); loadProducts();
   } catch (e) { $("pMsg").textContent = "Failed: " + (e.code || e.message); }
 };
 
 const F = { sFb: "facebook", sTt: "tiktok", sIg: "instagram", sWa: "whatsappGroup", sPay: "payoneer", sPayNote: "payoneerNote" };
 async function loadSettings() {
-  try {
-    const s = await getDoc(doc(db, "siteConfig", "main")); if (!s.exists()) return;
-    const c = s.data(); $("sCod").checked = c.cod !== false;
-    for (const k in F) $(k).value = c[F[k]] || "";
-  } catch (e) { $("sMsg").textContent = "Load failed: " + e.code; }
+  try { const s = await getDoc(doc(db, "siteConfig", "main")); if (!s.exists()) return; const c = s.data(); $("sCod").checked = c.cod !== false; for (const k in F) $(k).value = c[F[k]] || ""; }
+  catch (e) { $("sMsg").textContent = "Load failed: " + e.code; }
 }
 $("saveSet").onclick = async () => {
   const c = { cod: $("sCod").checked }; for (const k in F) c[F[k]] = $(k).value.trim();
-  try { await setDoc(doc(db, "siteConfig", "main"), c); $("sMsg").textContent = "Saved"; }
-  catch (e) { $("sMsg").textContent = "Failed: " + e.code; }
+  try { await setDoc(doc(db, "siteConfig", "main"), c); $("sMsg").textContent = "Saved"; } catch (e) { $("sMsg").textContent = "Failed: " + e.code; }
 };
 </script></body></html>
