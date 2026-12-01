@@ -54,6 +54,12 @@ input[type=checkbox]{width:auto}
     <label><input type="checkbox" id="sCod" checked> Cash on Delivery (COD)</label>
     <input id="sPay" placeholder="Payoneer account (email or ID)">
     <textarea id="sPayNote" rows="2" placeholder="Payoneer instructions"></textarea>
+    <small>Bank transfer (jese HBL)</small>
+    <input id="sBankName" placeholder="Bank name (e.g. HBL)">
+    <input id="sBankHolder" placeholder="Account holder name">
+    <input id="sBankIban" placeholder="IBAN / Account number">
+    <textarea id="sBankNote" rows="2" placeholder="Bank instructions (e.g. SWIFT code, branch)"></textarea>
+    <input id="sPaypal" placeholder="PayPal link (e.g. paypal.me/yourname)">
     <input id="sFb" placeholder="Facebook link"><input id="sTt" placeholder="TikTok link">
     <input id="sIg" placeholder="Instagram link"><input id="sWa" placeholder="WhatsApp group link">
     <button class="btn" id="saveSet">Save settings</button><span id="sMsg"></span></div>
@@ -216,7 +222,7 @@ $("addProduct").onclick = async () => {
   } catch (e) { $("pMsg").textContent = "Failed: " + (e.code || e.message); }
 };
 
-const F = { sFb: "facebook", sTt: "tiktok", sIg: "instagram", sWa: "whatsappGroup", sPay: "payoneer", sPayNote: "payoneerNote" };
+const F = { sFb: "facebook", sTt: "tiktok", sIg: "instagram", sWa: "whatsappGroup", sPay: "payoneer", sPayNote: "payoneerNote", sBankName: "bankName", sBankHolder: "bankHolder", sBankIban: "bankIban", sBankNote: "bankNote", sPaypal: "paypal" };
 async function loadSettings() {
   try { const s = await getDoc(doc(db, "siteConfig", "main")); if (!s.exists()) return; const c = s.data(); $("sCod").checked = c.cod !== false; for (const k in F) $(k).value = c[F[k]] || ""; }
   catch (e) { $("sMsg").textContent = "Load failed: " + e.code; }
