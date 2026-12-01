@@ -6,9 +6,9 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f4f4;color:#111}
 header{background:#000;color:#fff;text-align:center;padding:18px 12px}header h1{margin:0;font-size:28px}
 header p{margin:6px 0 0;color:#e0245e;font-size:14px}
-.banner{position:relative;height:230px;background:#0d1f17;overflow:hidden}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity .8s;background:center/cover no-repeat}.slide.on{opacity:1}
-.slide.txt{padding:50px 30px;color:#fff}.slide h2{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}
+.banner{position:relative;background:#000;overflow:hidden}
+.slide{display:none;width:100%;height:auto;animation:fade .8s}.slide.on{display:block}@keyframes fade{from{opacity:0}to{opacity:1}}
+.slide.txt{padding:50px 30px;color:#fff;background:#0d1f17}.slide h2{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}
 .social{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px}
 .social a{color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:24px;display:none}
 .fb{background:#1877f2}.tt{background:#000}.ig{background:#e1306c}.wa{background:#25d366}
@@ -24,6 +24,10 @@ dialog input,dialog textarea,dialog select{width:100%;padding:11px;margin:6px 0;
 dialog .btn{width:100%;margin-top:8px;border-radius:8px}
 .link{background:none;border:none;color:#555;width:100%;padding:10px;cursor:pointer;text-decoration:underline}
 .err{color:#c00;font-size:13px;min-height:16px}.note{background:#f4f4f4;border-radius:8px;padding:10px;font-size:14px;margin:6px 0}
+.card .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-bottom:10px}
+.gallery>*{flex:0 0 100%;scroll-snap-align:center;border-radius:10px;max-height:340px;object-fit:contain;background:#fff;width:100%}
+.gallery iframe{height:240px;border:0}.note{white-space:pre-line}
 footer{text-align:center;padding:24px;color:#777;font-size:13px}
 </style></head><body>
 <header><h1>Ms Trader</h1><p>LITTLE LUXURY UAE - FREE DELIVERY</p></header>
@@ -61,10 +65,12 @@ footer{text-align:center;padding:24px;color:#777;font-size:13px}
   <button class="link" id="orderCancel">Cancel</button>
 </dialog>
 
+<dialog id="prodDialog"><div class="gallery" id="pdGallery"></div><h3 id="pdName"></h3><div class="price" id="pdPrice"></div><p class="desc" id="pdDesc" style="white-space:pre-line;color:#444"></p><button class="btn" id="pdOrder">Order Now</button><button class="link" id="pdClose">Close</button></dialog>
+<dialog id="myOrders"><h3>My orders</h3><div id="moList"></div><button class="link" id="moClose">Close</button></dialog>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, getDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, getDoc, doc, query, orderBy, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyAc6PuYy9CD5LcDAuM_Exl_WDFS4c_LEDA",
@@ -111,7 +117,7 @@ $("oPay").onchange = showPay;
 async function loadBanners() {
   const box = $("banner"); let imgs = [];
   try { (await getDocs(query(collection(db, "banners"), orderBy("order")))).forEach(d => d.data().img && imgs.push(d.data().img)); } catch (e) { console.error(e); }
-  if (imgs.length) imgs.forEach((src, i) => { const s = document.createElement("div"); s.className = "slide" + (i ? "" : " on"); s.style.backgroundImage = `url("${src}")`; box.append(s); });
+  if (imgs.length) imgs.forEach((src, i) => { const s = document.createElement("img"); s.className = "slide" + (i ? "" : " on"); s.src = src; box.append(s); });
   else box.innerHTML = '<div class="slide txt on"><h2>Little Luxury</h2><p>Free delivery anywhere in the UAE</p></div>';
 }
 let si = 0;
@@ -132,10 +138,46 @@ async function loadProducts() {
     const h = document.createElement("h3"); h.textContent = p.name;
     const d = document.createElement("p"); d.className = "desc"; d.textContent = p.description || "";
     const pr = document.createElement("div"); pr.className = "price"; pr.textContent = "AED " + p.price;
-    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Order Now"; b.onclick = () => openOrder(p);
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Order Now"; b.onclick = e => { e.stopPropagation(); openOrder(p); };
+    c.style.cursor = "pointer"; c.onclick = () => openProduct(p);
     c.append(im, h, d, pr, b); $("products").append(c);
   });
 }
+/* Product detail: saari photos aur videos */
+function videoEl(u) {
+  const m = u.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
+  if (m) { const f = document.createElement("iframe"); f.src = "https://www.youtube.com/embed/" + m[1]; f.allowFullscreen = true; return f; }
+  if (/\.(mp4|webm)(\?|$)/i.test(u)) { const v = document.createElement("video"); v.src = u; v.controls = true; v.playsInline = true; return v; }
+  const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.textContent = "Watch video"; a.className = "btn";
+  a.style.cssText = "display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:80px"; return a;
+}
+function openProduct(p) {
+  const g = $("pdGallery"); g.innerHTML = "";
+  (p.images && p.images.length ? p.images : (p.image ? [p.image] : [])).forEach(src => { const i = document.createElement("img"); i.src = src; g.append(i); });
+  (p.videos || []).forEach(u => g.append(videoEl(u)));
+  $("pdName").textContent = p.name; $("pdPrice").textContent = "AED " + p.price; $("pdDesc").textContent = p.description || "";
+  $("pdOrder").onclick = () => { $("prodDialog").close(); openOrder(p); };
+  $("prodDialog").showModal();
+}
+$("pdClose").onclick = () => { $("prodDialog").close(); $("pdGallery").innerHTML = ""; };
+$("moClose").onclick = () => $("myOrders").close();
+
+/* My orders + tracking number */
+async function loadMyOrders() {
+  const box = $("moList"); box.textContent = "Loading..."; $("myOrders").showModal();
+  try {
+    const s = await getDocs(query(collection(db, "orders"), where("userId", "==", auth.currentUser.uid)));
+    const rows = s.docs.map(d => d.data()).sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+    box.innerHTML = rows.length ? "" : "No orders yet.";
+    rows.forEach(o => {
+      const d = document.createElement("div"); d.className = "note";
+      d.innerText = o.product + " - AED " + o.price + "\nStatus: " + o.status + (o.trackingNumber ? "\nCourier: " + (o.courier || "-") + "\nTracking number: " + o.trackingNumber : "") +
+        "\n" + (o.createdAt ? o.createdAt.toDate().toLocaleDateString() : "");
+      box.append(d);
+    });
+  } catch (e) { box.textContent = "Could not load orders (" + e.code + ")"; }
+}
+
 loadConfig(); loadBanners(); loadProducts();
 
 /* Auth */
@@ -167,6 +209,7 @@ onAuthStateChanged(auth, user => {
   const bar = $("userBar"); bar.innerHTML = "";
   if (user) {
     bar.append("Hi, " + (user.displayName || user.email));
+    const mo = document.createElement("a"); mo.textContent = "My Orders"; mo.onclick = loadMyOrders; bar.append(mo);
     if (user.email === ADMIN_EMAIL) { const ad = document.createElement("a"); ad.textContent = "Admin"; ad.href = "manager.html"; bar.append(ad); }
     const a = document.createElement("a"); a.textContent = "Logout"; a.onclick = () => signOut(auth); bar.append(a);
   } else {
