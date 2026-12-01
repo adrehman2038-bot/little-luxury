@@ -59,7 +59,7 @@ footer{text-align:center;padding:24px;color:#777;font-size:13px}
   <textarea id="oAddress" rows="3" placeholder="Full address (UAE)"></textarea>
   <select id="oPay"></select>
   <div class="note" id="payInfo" style="display:none"></div>
-  <input id="oRef" placeholder="Payoneer payment reference / ID" style="display:none">
+  <input id="oRef" placeholder="Payment reference / transaction ID" style="display:none">
   <div class="err" id="orderErr"></div>
   <button class="btn" id="oSubmit">Place Order</button>
   <button class="link" id="orderCancel">Cancel</button>
@@ -101,14 +101,21 @@ async function loadConfig() {
   const pay = $("oPay"); pay.innerHTML = "";
   if (cfg.cod !== false) pay.add(new Option("Cash on Delivery (COD)", "COD"));
   if (cfg.payoneer) pay.add(new Option("Payoneer", "Payoneer"));
+  if (cfg.bankIban) pay.add(new Option("Bank Transfer" + (cfg.bankName ? " (" + cfg.bankName + ")" : ""), "Bank Transfer"));
+  if (cfg.paypal) pay.add(new Option("PayPal", "PayPal"));
   if (!pay.options.length) pay.add(new Option("Cash on Delivery (COD)", "COD"));
   showPay();
 }
 function showPay() {
-  const p = $("oPay").value === "Payoneer";
-  $("payInfo").style.display = p ? "block" : "none";
-  $("oRef").style.display = p ? "block" : "none";
-  if (p) $("payInfo").textContent = "Send AED " + (currentProduct ? currentProduct.price : "") + " to Payoneer: " + cfg.payoneer + (cfg.payoneerNote ? "\n" + cfg.payoneerNote : "");
+  const v = $("oPay").value, pr = currentProduct ? currentProduct.price : "";
+  const info = {
+    "Payoneer": "Send AED " + pr + " to Payoneer: " + cfg.payoneer + (cfg.payoneerNote ? "\n" + cfg.payoneerNote : ""),
+    "Bank Transfer": "Send AED " + pr + " by bank transfer:\nBank: " + (cfg.bankName || "") + "\nAccount name: " + (cfg.bankHolder || "") + "\nIBAN / Account: " + cfg.bankIban + (cfg.bankNote ? "\n" + cfg.bankNote : ""),
+    "PayPal": "Send AED " + pr + " via PayPal: " + cfg.paypal
+  }[v];
+  $("payInfo").style.display = info ? "block" : "none";
+  $("oRef").style.display = info ? "block" : "none";
+  if (info) $("payInfo").textContent = info;
   $("payInfo").style.whiteSpace = "pre-line";
 }
 $("oPay").onchange = showPay;
@@ -227,12 +234,12 @@ $("oSubmit").onclick = async () => {
   const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), address = $("oAddress").value.trim();
   const method = $("oPay").value, ref = $("oRef").value.trim();
   if (!name || !phone || !address) return $("orderErr").textContent = "Please fill all fields";
-  if (method === "Payoneer" && !ref) return $("orderErr").textContent = "Enter your Payoneer payment reference";
+  if (method !== "COD" && !ref) return $("orderErr").textContent = "Enter your payment reference";
   $("oSubmit").disabled = true;
   try {
     await addDoc(collection(db, "orders"), {
       userId: auth.currentUser.uid, email: auth.currentUser.email || "", customerName: name, phone, address,
-      product: currentProduct.name, price: currentProduct.price, paymentMethod: method, paymentRef: method === "Payoneer" ? ref : "",
+      product: currentProduct.name, price: currentProduct.price, paymentMethod: method, paymentRef: method !== "COD" ? ref : "",
       status: "new", createdAt: serverTimestamp()
     });
     $("orderDialog").close(); $("oPhone").value = $("oAddress").value = $("oRef").value = "";
