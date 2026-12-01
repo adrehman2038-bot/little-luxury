@@ -42,10 +42,12 @@ input[type=checkbox]{width:auto}
     <input id="pName" placeholder="Product name">
     <input id="pPrice" type="number" placeholder="Price (AED)">
     <textarea id="pDesc" rows="4" placeholder="Description"></textarea>
-    <small>Photos (kai ek saath chun sakte hain, pehli photo main hogi)</small>
+    <small>Photos chunein. Ek se zyada ek saath ya ek ek karke bhi add kar sakte hain (pehli photo main hogi)</small>
     <input id="pFile" type="file" accept="image/*" multiple>
     <div id="pPhotos"></div>
     <textarea id="pVideos" rows="3" placeholder="Video links, har line mein ek (YouTube link ya .mp4 file ka naam/link)"></textarea>
+    <small>Ya phone se video chunein (Firebase Storage on hona chahiye, warna upar link use karein)</small>
+    <input id="pVidFile" type="file" accept="video/*" multiple>
     <button class="btn" id="addProduct">Add product</button><button class="btn grey hide" id="cancelEdit">Cancel edit</button>
     <button class="btn red hide" id="clearPhotos">Remove all photos</button><div id="pMsg"></div>
     <div id="pList"></div></div>
@@ -68,6 +70,7 @@ input[type=checkbox]{width:auto}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -76,7 +79,7 @@ const app = initializeApp({
   messagingSenderId: "160511447025", appId: "1:160511447025:web:d80fcfbfcfe4c8758bfe50"
 });
 const ADMIN_EMAIL = "adrehman2038@gmail.com";
-const auth = getAuth(app), db = getFirestore(app);
+const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
 const $ = id => document.getElementById(id);
 const fresh = new Set();
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
@@ -180,11 +183,25 @@ $("addBanner").onclick = async () => {
 let editId = null, curImages = [];
 const prods = {};
 function photoInfo() {
-  $("pPhotos").innerHTML = ""; $("clearPhotos").classList.toggle("hide", !curImages.length);
-  if (curImages.length) { const s = mk("small", "", curImages.length + " photo(s) saved. Nayi photos inme add hongi."); $("pPhotos").append(s); }
+  const box = $("pPhotos"); box.innerHTML = ""; $("clearPhotos").classList.toggle("hide", !curImages.length);
+  if (curImages.length) box.append(mk("small", "", curImages.length + " photo(s). Aur photos chunne se add hongi, X se hataein."));
+  const row = mk("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:6px";
+  curImages.forEach((src, i) => {
+    const w = mk("div"); w.style.position = "relative";
+    const im = mk("img"); im.src = src; im.style.cssText = "width:70px;height:70px;object-fit:cover;border-radius:8px";
+    const x = mk("button", "btn red", "X"); x.style.cssText = "position:absolute;top:-6px;right:-6px;padding:2px 8px;margin:0;border-radius:50%";
+    x.onclick = () => { curImages.splice(i, 1); photoInfo(); };
+    w.append(im, x); row.append(w);
+  });
+  box.append(row);
 }
+$("pFile").onchange = async () => {
+  $("pMsg").textContent = "Photos add ho rahi hain...";
+  for (const f of $("pFile").files) curImages.push(await shrink(f, 700, .65));
+  $("pFile").value = ""; photoInfo(); $("pMsg").textContent = "";
+};
 function resetForm() {
-  editId = null; curImages = []; ["pName", "pPrice", "pDesc", "pVideos", "pFile"].forEach(k => $(k).value = "");
+  editId = null; curImages = []; ["pName", "pPrice", "pDesc", "pVideos", "pFile", "pVidFile"].forEach(k => $(k).value = "");
   $("pTitle").textContent = "Add product"; $("addProduct").textContent = "Add product"; $("cancelEdit").classList.add("hide"); photoInfo();
 }
 $("cancelEdit").onclick = resetForm;
@@ -212,14 +229,20 @@ $("addProduct").onclick = async () => {
   if (!name || !price) return $("pMsg").textContent = "Enter name and price";
   $("pMsg").textContent = "Saving...";
   try {
-    const add = []; for (const f of $("pFile").files) add.push(await shrink(f, 700, .65));
-    const images = [...curImages, ...add];
+    const images = [...curImages];
     if (JSON.stringify(images).length > 900000) return $("pMsg").textContent = "Photos bohat zyada hain (limit ~12). Kuch kam karein.";
-    const data = { name, price, description, image: images[0] || "", images, videos };
+    const up = [];
+    for (const f of $("pVidFile").files) {
+      if (f.size > 60 * 1024 * 1024) return $("pMsg").textContent = "Video bohat badi hai (max 60 MB): " + f.name;
+      $("pMsg").textContent = "Video upload ho rahi hai: " + f.name;
+      const r = ref(storage, "products/videos/" + Date.now() + "-" + f.name.replace(/[^\w.-]/g, "_"));
+      await uploadBytesResumable(r, f); up.push(await getDownloadURL(r));
+    }
+    const data = { name, price, description, image: images[0] || "", images, videos: [...videos, ...up] };
     if (editId) await updateDoc(doc(db, "products", editId), data);
     else await addDoc(collection(db, "products"), { ...data, createdAt: serverTimestamp() });
     $("pMsg").textContent = editId ? "Saved" : "Product added"; resetForm(); loadProducts();
-  } catch (e) { $("pMsg").textContent = "Failed: " + (e.code || e.message); }
+  } catch (e) { $("pMsg").textContent = String(e.code || "").startsWith("storage/") ? "Video upload nahi hui (" + e.code + "). Firebase Storage on karein ya YouTube link use karein." : "Failed: " + (e.code || e.message); }
 };
 
 const F = { sFb: "facebook", sTt: "tiktok", sIg: "instagram", sWa: "whatsappGroup", sPay: "payoneer", sPayNote: "payoneerNote", sBankName: "bankName", sBankHolder: "bankHolder", sBankIban: "bankIban", sBankNote: "bankNote", sPaypal: "paypal" };
