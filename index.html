@@ -59,7 +59,7 @@ footer{text-align:center;padding:24px;color:#777;font-size:13px}
   <textarea id="oAddress" rows="3" placeholder="Full address (UAE)"></textarea>
   <select id="oPay"></select>
   <div class="note" id="payInfo" style="display:none"></div>
-  <input id="oRef" placeholder="Payment reference / transaction ID" style="display:none">
+  <input id="oRef" placeholder="Payment reference / transaction ID (crypto: TX hash)" style="display:none">
   <div class="err" id="orderErr"></div>
   <button class="btn" id="oSubmit">Place Order</button>
   <button class="link" id="orderCancel">Cancel</button>
@@ -99,11 +99,11 @@ async function loadConfig() {
     if (cfg[k]) { $(id).href = cfg[k]; $(id).style.display = "inline-block"; }
   });
   const pay = $("oPay"); pay.innerHTML = "";
-  if (cfg.cod !== false) pay.add(new Option("Cash on Delivery (COD)", "COD"));
   if (cfg.payoneer) pay.add(new Option("Payoneer", "Payoneer"));
   if (cfg.bankIban) pay.add(new Option("Bank Transfer" + (cfg.bankName ? " (" + cfg.bankName + ")" : ""), "Bank Transfer"));
   if (cfg.paypal) pay.add(new Option("PayPal", "PayPal"));
-  if (!pay.options.length) pay.add(new Option("Cash on Delivery (COD)", "COD"));
+  if (cfg.cryptoAddress) pay.add(new Option("Crypto (" + (cfg.cryptoCoin || "USDT") + ")", "Crypto"));
+  if (!pay.options.length) pay.add(new Option("Payment not available yet", ""));
   showPay();
 }
 function showPay() {
@@ -111,7 +111,8 @@ function showPay() {
   const info = {
     "Payoneer": "Send AED " + pr + " to Payoneer: " + cfg.payoneer + (cfg.payoneerNote ? "\n" + cfg.payoneerNote : ""),
     "Bank Transfer": "Send AED " + pr + " by bank transfer:\nBank: " + (cfg.bankName || "") + "\nAccount name: " + (cfg.bankHolder || "") + "\nIBAN / Account: " + cfg.bankIban + (cfg.bankNote ? "\n" + cfg.bankNote : ""),
-    "PayPal": "Send AED " + pr + " via PayPal: " + cfg.paypal
+    "PayPal": "Send AED " + pr + " via PayPal: " + cfg.paypal,
+    "Crypto": "Send AED " + pr + " worth of " + (cfg.cryptoCoin || "USDT") + " to:\nNetwork: " + (cfg.cryptoNetwork || "") + "\nWallet: " + cfg.cryptoAddress + "\nSend ONLY on this network, otherwise the money is lost." + (cfg.cryptoNote ? "\n" + cfg.cryptoNote : "")
   }[v];
   $("payInfo").style.display = info ? "block" : "none";
   $("oRef").style.display = info ? "block" : "none";
@@ -234,12 +235,13 @@ $("oSubmit").onclick = async () => {
   const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), address = $("oAddress").value.trim();
   const method = $("oPay").value, ref = $("oRef").value.trim();
   if (!name || !phone || !address) return $("orderErr").textContent = "Please fill all fields";
-  if (method !== "COD" && !ref) return $("orderErr").textContent = "Enter your payment reference";
+  if (!method) return $("orderErr").textContent = "No payment method available yet";
+  if (!ref) return $("orderErr").textContent = "Enter your payment reference / transaction ID";
   $("oSubmit").disabled = true;
   try {
     await addDoc(collection(db, "orders"), {
       userId: auth.currentUser.uid, email: auth.currentUser.email || "", customerName: name, phone, address,
-      product: currentProduct.name, price: currentProduct.price, paymentMethod: method, paymentRef: method !== "COD" ? ref : "",
+      product: currentProduct.name, price: currentProduct.price, paymentMethod: method, paymentRef: ref,
       status: "new", createdAt: serverTimestamp()
     });
     $("orderDialog").close(); $("oPhone").value = $("oAddress").value = $("oRef").value = "";
