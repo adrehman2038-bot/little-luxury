@@ -53,7 +53,6 @@ input[type=checkbox]{width:auto}
     <div id="pList"></div></div>
 
   <div class="box"><h3>Payment and social accounts</h3>
-    <label><input type="checkbox" id="sCod" checked> Cash on Delivery (COD)</label>
     <input id="sPay" placeholder="Payoneer account (email or ID)">
     <textarea id="sPayNote" rows="2" placeholder="Payoneer instructions"></textarea>
     <small>Bank transfer (jese HBL)</small>
@@ -62,6 +61,11 @@ input[type=checkbox]{width:auto}
     <input id="sBankIban" placeholder="IBAN / Account number">
     <textarea id="sBankNote" rows="2" placeholder="Bank instructions (e.g. SWIFT code, branch)"></textarea>
     <input id="sPaypal" placeholder="PayPal link (e.g. paypal.me/yourname)">
+    <small>Crypto payment</small>
+    <input id="sCryptoCoin" placeholder="Coin (e.g. USDT)">
+    <input id="sCryptoNet" placeholder="Network (e.g. TRC20)">
+    <input id="sCryptoAddr" placeholder="Wallet address">
+    <textarea id="sCryptoNote" rows="2" placeholder="Crypto instructions"></textarea>
     <input id="sFb" placeholder="Facebook link"><input id="sTt" placeholder="TikTok link">
     <input id="sIg" placeholder="Instagram link"><input id="sWa" placeholder="WhatsApp group link">
     <button class="btn" id="saveSet">Save settings</button><span id="sMsg"></span></div>
@@ -245,13 +249,13 @@ $("addProduct").onclick = async () => {
   } catch (e) { $("pMsg").textContent = String(e.code || "").startsWith("storage/") ? "Video upload nahi hui (" + e.code + "). Firebase Storage on karein ya YouTube link use karein." : "Failed: " + (e.code || e.message); }
 };
 
-const F = { sFb: "facebook", sTt: "tiktok", sIg: "instagram", sWa: "whatsappGroup", sPay: "payoneer", sPayNote: "payoneerNote", sBankName: "bankName", sBankHolder: "bankHolder", sBankIban: "bankIban", sBankNote: "bankNote", sPaypal: "paypal" };
+const F = { sFb: "facebook", sTt: "tiktok", sIg: "instagram", sWa: "whatsappGroup", sPay: "payoneer", sPayNote: "payoneerNote", sBankName: "bankName", sBankHolder: "bankHolder", sBankIban: "bankIban", sBankNote: "bankNote", sPaypal: "paypal", sCryptoCoin: "cryptoCoin", sCryptoNet: "cryptoNetwork", sCryptoAddr: "cryptoAddress", sCryptoNote: "cryptoNote" };
 async function loadSettings() {
-  try { const s = await getDoc(doc(db, "siteConfig", "main")); if (!s.exists()) return; const c = s.data(); $("sCod").checked = c.cod !== false; for (const k in F) $(k).value = c[F[k]] || ""; }
+  try { const s = await getDoc(doc(db, "siteConfig", "main")); if (!s.exists()) return; const c = s.data(); for (const k in F) $(k).value = c[F[k]] || ""; }
   catch (e) { $("sMsg").textContent = "Load failed: " + e.code; }
 }
 $("saveSet").onclick = async () => {
-  const c = { cod: $("sCod").checked }; for (const k in F) c[F[k]] = $(k).value.trim();
+  const c = {}; for (const k in F) c[F[k]] = $(k).value.trim();
   try { await setDoc(doc(db, "siteConfig", "main"), c); $("sMsg").textContent = "Saved"; } catch (e) { $("sMsg").textContent = "Failed: " + e.code; }
 };
 </script></body></html>
